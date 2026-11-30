@@ -13,6 +13,7 @@ from .parsing import (
 from .providers.base import ProviderClient
 from .registry import Registry
 from .schemas import ClassifyContext, ClassifyResult
+from .urls import validate_media_url
 
 
 def _merge_thread_context(
@@ -33,14 +34,33 @@ def _merge_thread_context(
     return f"{thread}\n{text}"
 
 
-def build_prompt(mf: ModelSpec, text: Optional[str], policy: Optional[str]) -> list[dict]:
+def build_prompt(
+    mf: ModelSpec,
+    text: Optional[str],
+    policy: Optional[str],
+    media_url: Optional[str] = None,
+) -> list[dict]:
     user = mf.prompt.user.replace("{{content}}", text or "").replace(
         "{{policy}}", policy or ""
     )
     messages: list[dict] = []
     if mf.prompt.system:
         messages.append({"role": "system", "content": mf.prompt.system})
-    messages.append({"role": "user", "content": user})
+    if media_url is not None:
+        # Multimodal: the Document being judged is the image. Carry it as an
+        # OpenAI-style content part; providers that can see images consume it and
+        # the text parts stay the <Instruct>/<Query> framing.
+        messages.append(
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": user},
+                    {"type": "image_url", "image_url": {"url": media_url}},
+                ],
+            }
+        )
+    else:
+        messages.append({"role": "user", "content": user})
     return messages
 
 
@@ -82,14 +102,15 @@ async def classify(
             ClassifyResult(label=lbl, score=scores[lbl]) for lbl in wanted if lbl in scores
         ]
     else:
-        if media_url is not None:
-            # Shieldstral and other multimodal BYOP models are declared image-capable,
-            # but Pigeon's chat/BYOP path is text-only today. Fail loudly rather than
+        if media_url is not None and "image" not in mf.input_types:
+            # A text-only BYOP base cannot see images; fail loudly rather than
             # scoring on empty content.
             raise ValueError(
-                f"model '{mf.name}': image input is not yet supported for chat/BYOP models"
+                f"model '{mf.name}': image input is not supported by this model"
             )
-        messages = build_prompt(mf, text=text, policy=effective_policy)
+        if media_url is not None:
+            media_url = validate_media_url(media_url)
+        messages = build_prompt(mf, text=text, policy=effective_policy, media_url=media_url)
         if mf.parser.type == "logprob_yesno":
             top_logprobs = await provider.run_chat_top_logprobs(mf, messages)
             label = mf.labels[0] if mf.labels else "verdict"
