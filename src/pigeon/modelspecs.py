@@ -46,6 +46,10 @@ class ModelSpec(BaseModel):
     mode: Mode = "signal"
     format: Format = "chat"
     policy_argument: bool = False
+    # How the model is served. "sidecar" proxies scoring to an external server at
+    # model.endpoint that speaks a {policy, content} -> {score} protocol, for models
+    # that cannot share Pigeon's process (e.g. PolicyLM's transformers<5 pin).
+    serving: Optional[Literal["sidecar"]] = None
     input_types: list[InputType] = Field(default_factory=lambda: ["text"])
     prompt: PromptSpec = Field(default_factory=PromptSpec)
     parser: ParserSpec = Field(default_factory=ParserSpec)
