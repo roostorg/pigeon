@@ -293,6 +293,48 @@ def test_byop_runtime_policy_osprey_path(client, auth):
     assert resp.json()["results"][0]["label"] == "verdict"
 
 
+def test_policylm_routes_to_sidecar(client, auth, monkeypatch):
+    # policylm (serving=sidecar) proxies scoring to its external server; the request
+    # carries the runtime policy and the sidecar's score comes back as the verdict.
+    import pigeon.classify as classify_mod
+
+    async def fake_sidecar(endpoint, *, text, policy):
+        assert endpoint == "http://127.0.0.1:8901"
+        assert text == "stop harassing people"
+        assert policy == "Flag harassment."
+        return 0.87
+
+    monkeypatch.setattr(classify_mod, "_score_via_sidecar", fake_sidecar)
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "policylm",
+            "input": {"text": "stop harassing people"},
+            "policy": "Flag harassment.",
+        },
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["label"] == "verdict"
+    assert result["score"] == 0.87
+
+
+def test_policylm_rejects_image(client, auth):
+    # PolicyLM is text-only, so an image request must be refused.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "policylm",
+            "input": {"mediaUrl": "https://cdn.test/x.png"},
+            "policy": "Flag harassment.",
+        },
+    )
+    assert resp.status_code == 422
+    assert "image input is not supported" in resp.json()["detail"]
+
+
 def test_modelspec_version_pin_and_duplicate(client, auth):
     spec = {
         "name": "new-classifier",
