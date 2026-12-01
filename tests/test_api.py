@@ -312,6 +312,71 @@ def test_policylm_routes_to_sidecar(client, auth):
     assert result["score"] > 0.5
 
 
+def test_systemone_runtime_policy_returns_verdict(client, auth):
+    # Single policy on a format=systemone base (cope-b-s1): one noul question keyed
+    # "verdict", scored by the mock provider.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b-s1",
+            "input": {"text": "stop harassing people"},
+            "policy": "Flag harassment.",
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    result = resp.json()["results"][0]
+    assert result["label"] == "verdict"
+    assert result["score"] > 0.5
+
+
+def test_systemone_batch_returns_one_result_per_policy(client, auth):
+    # Batch: one content, many policies, one result per id (label == id), all scored in
+    # one System One request.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b-s1",
+            "input": {"text": "stop harassing people"},
+            "policies": {"bullying": "Flag bullying.", "hobbies": "Flag hobby talk."},
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    results = {r["label"]: r["score"] for r in resp.json()["results"]}
+    assert set(results) == {"bullying", "hobbies"}
+    assert results["bullying"] > 0.5
+
+
+def test_batch_policies_rejected_on_non_systemone_model(client, auth):
+    # cope-b is a chat BYOP base, not a batch-capable format, so policies is a 422.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b",
+            "input": {"text": "harass"},
+            "policies": {"a": "Flag harassment."},
+        },
+    )
+    assert resp.status_code == 422
+    assert "batch-capable" in resp.json()["detail"]
+
+
+def test_policy_and_policies_are_mutually_exclusive(client, auth):
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b-s1",
+            "input": {"text": "x"},
+            "policy": "Flag harassment.",
+            "policies": {"a": "Flag harassment."},
+        },
+    )
+    assert resp.status_code == 422
+
+
 def test_policylm_rejects_image(client, auth):
     # PolicyLM is text-only, so an image request must be refused.
     resp = client.post(
