@@ -111,6 +111,7 @@ def test_postgres_policy_versions_enable_and_delete(store):
     binding = store.get_binding(org_id, "cope-b")
     assert binding is not None
     assert binding["endpoint"] == "https://example.test/infer"
+    assert binding["enabled"] is True
     store.delete_policies(org_id, "harass")
     assert store.get_policy(org_id, "harass") is None
 

@@ -426,6 +426,12 @@ class SqliteStore:
             )
             self._conn.commit()
 
+    @staticmethod
+    def _binding_dict(row: sqlite3.Row) -> dict:
+        data = dict(row)
+        data["enabled"] = bool(data["enabled"])
+        return data
+
     def enabled_bindings(self, org_id: str) -> list[dict]:
         with self._lock:
             rows = self._conn.execute(
@@ -433,7 +439,7 @@ class SqliteStore:
                 "WHERE org_id = ? AND enabled = 1 ORDER BY model_name",
                 (org_id,),
             ).fetchall()
-        return [dict(row) for row in rows]
+        return [self._binding_dict(row) for row in rows]
 
     def get_binding(self, org_id: str, name: str) -> Optional[dict]:
         with self._lock:
@@ -442,7 +448,7 @@ class SqliteStore:
                 "WHERE org_id = ? AND model_name = ? AND enabled = 1",
                 (org_id, name),
             ).fetchone()
-        return dict(row) if row else None
+        return self._binding_dict(row) if row else None
 
     def upsert_policy(
         self, org_id: str, name: str, base: str, policy_text: str, display: str
