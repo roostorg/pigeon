@@ -67,15 +67,48 @@ def _to_processor_messages(messages: list[dict]) -> list[dict]:
     return out
 
 
-async def _fetch_image(url: str) -> Any:
-    from PIL import Image
+async def _fetch_image(
+    url: str, transport: Optional[httpx.AsyncBaseTransport] = None
+) -> Any:
+    """Download and decode an image for the multimodal path.
 
-    async with httpx.AsyncClient(timeout=_MEDIA_TIMEOUT_S, follow_redirects=True) as client:
-        resp = await client.get(url)
-        resp.raise_for_status()
-        if len(resp.content) > _MEDIA_MAX_BYTES:
-            raise ValueError(f"image exceeds {_MEDIA_MAX_BYTES} bytes")
-    return Image.open(io.BytesIO(resp.content)).convert("RGB")
+    The URL was validated by validate_media_url(); redirects are not followed
+    so a redirect cannot route the fetch to a host that validation rejected.
+    The body is streamed and aborted at _MEDIA_MAX_BYTES. All fetch/decode
+    failures raise ValueError, which /v1/classify maps to a 422.
+    """
+    from PIL import Image, UnidentifiedImageError
+
+    buf = io.BytesIO()
+    try:
+        async with httpx.AsyncClient(
+            timeout=_MEDIA_TIMEOUT_S, follow_redirects=False, transport=transport
+        ) as client:
+            async with client.stream("GET", url) as resp:
+                if resp.is_redirect:
+                    raise ValueError("image URL redirected; redirects are not followed")
+                resp.raise_for_status()
+                content_type = (
+                    resp.headers.get("content-type", "").split(";")[0].strip().lower()
+                )
+                if content_type and not content_type.startswith("image/"):
+                    raise ValueError(f"media URL returned '{content_type}', not an image")
+                declared = resp.headers.get("content-length", "")
+                if declared.isdigit() and int(declared) > _MEDIA_MAX_BYTES:
+                    raise ValueError(f"image exceeds {_MEDIA_MAX_BYTES} bytes")
+                received = 0
+                async for chunk in resp.aiter_bytes():
+                    received += len(chunk)
+                    if received > _MEDIA_MAX_BYTES:
+                        raise ValueError(f"image exceeds {_MEDIA_MAX_BYTES} bytes")
+                    buf.write(chunk)
+    except httpx.HTTPError as exc:
+        raise ValueError(f"could not fetch image: {exc.__class__.__name__}") from exc
+    buf.seek(0)
+    try:
+        return Image.open(buf).convert("RGB")
+    except (UnidentifiedImageError, Image.DecompressionBombError) as exc:
+        raise ValueError("media is not a decodable image") from exc
 
 
 class TransformersProvider:

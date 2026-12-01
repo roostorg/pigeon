@@ -241,6 +241,26 @@ def test_byop_image_input_rejected_for_text_only_base(client, auth):
     assert "image input is not supported" in resp.json()["detail"]
 
 
+def test_byop_image_blocked_media_url_rejected(client, auth):
+    # SSRF targets are rejected by request validation even on a multimodal base.
+    # (http loopback is intentionally allowed for local dev; see validate_media_url.)
+    for blocked in (
+        "http://169.254.169.254/x.png",
+        "https://metadata.google.internal/x.png",
+        "https://user:pass@cdn.test/x.png",
+    ):
+        resp = client.post(
+            "/v1/classify",
+            headers=auth,
+            json={
+                "model": "shieldstral",
+                "input": {"mediaUrl": blocked},
+                "policy": "Flag violence.",
+            },
+        )
+        assert resp.status_code == 422, blocked
+
+
 def test_byop_runtime_policy_osprey_path(client, auth):
     # Osprey path: call the base directly with a policy supplied at request time.
     resp = client.post(
