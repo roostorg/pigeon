@@ -25,9 +25,16 @@ class LiteLLMProvider:
     """Live provider. Chat/completion goes through LiteLLM; fixed-label classifiers hit an
     HF-style text-classification endpoint directly (LiteLLM targets generative APIs)."""
 
-    def __init__(self, timeout_s: float = 30.0, media_max_bytes: int = 10_000_000):
+    def __init__(
+        self,
+        timeout_s: float = 30.0,
+        media_max_bytes: int = 10_000_000,
+        transport: Optional[httpx.AsyncBaseTransport] = None,
+    ):
         self._timeout = timeout_s
         self._media_max_bytes = media_max_bytes
+        # Test seam: lets unit tests serve HTTP paths via httpx.MockTransport.
+        self._transport = transport
 
     async def run_chat(self, mf: ModelSpec, messages: list[dict]) -> str:
         import litellm
@@ -95,3 +102,23 @@ class LiteLLMProvider:
                 response = await client.post(url, json={"inputs": text or ""})
             response.raise_for_status()
             return response.json()
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        endpoint = mf.model.endpoint
+        if not endpoint:
+            raise ValueError(f"model '{mf.name}': serving=sidecar requires model.endpoint")
+        url = validate_inference_endpoint(endpoint).rstrip("/") + "/score"
+        async with httpx.AsyncClient(
+            timeout=self._timeout, follow_redirects=False, transport=self._transport
+        ) as client:
+            response = await client.post(
+                url, json={"policy": policy or "", "content": text or ""}
+            )
+            response.raise_for_status()
+            body = response.json()
+        score = body.get("score") if isinstance(body, dict) else None
+        if not isinstance(score, (int, float)):
+            raise ValueError(f"model '{mf.name}': sidecar returned no numeric score")
+        return min(1.0, max(0.0, float(score)))

@@ -205,3 +205,10 @@ class TransformersProvider:
         raise NotImplementedError(
             "TransformersProvider does not serve HF classifier endpoints."
         )
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        raise NotImplementedError(
+            "TransformersProvider does not proxy sidecar models; use the live provider."
+        )
