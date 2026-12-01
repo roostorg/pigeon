@@ -78,6 +78,8 @@ def test_enable_pins_version_and_endpoint(tmp_path):
     assert binding is not None
     assert binding["spec_version"] == "3"
     assert binding["endpoint"] == "https://org-a.example/infer"
+    assert binding["enabled"] is True
+    assert store.enabled_bindings(ORG)[0]["enabled"] is True
     assert store.get_binding("org-b", "shieldgemma-2b") is None
 
 
