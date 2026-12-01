@@ -1,0 +1,23 @@
+[book]
+title = "Pigeon Documentation"
+description = "Guide, API reference, and integration details for Pigeon, the open-weight safety-model gateway from ROOST that makes open models usable as Coop signals and Osprey rule functions."
+authors = ["ROOST Community"]
+language = "en"
+src = "."
+
+[build]
+build-dir = "./book"
+
+[output.html]
+default-theme = "roost"
+preferred-dark-theme = "roost"
+additional-css = ["theme/css/roost.css", "theme/css/roost-hljs.css", "theme/css/content.css"]
+additional-js = ["theme/js/share.js"]
+site-url = "/pigeon/latest/"
+edit-url-template = "https://github.com/roostorg/pigeon/edit/main/docs/{path}"
+git-repository-url = "https://github.com/roostorg/pigeon"
+
+[output.html.print]
+enable = false
+
+[output.markdown]
