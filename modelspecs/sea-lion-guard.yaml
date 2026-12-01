@@ -1,0 +1,23 @@
+# Gemma-SEA-LION-Guard-v2 (AI Singapore, SEA-Guard collection): 31B multimodal
+# (image-text-to-text) safety model tuned for Southeast Asian languages and norms.
+# Used here as a policy-adaptive yes/no judge via instruct prompting, scored from
+# first-token logprobs. Endpoint-scale only: serve via vLLM.
+# Model card: https://huggingface.co/aisingapore/Gemma-SEA-LION-Guard-v2-31B
+# License: Gemma terms. RMC partner: AI Singapore.
+name: sea-lion-guard
+version: "1"
+model:
+  id: aisingapore/Gemma-SEA-LION-Guard-v2-31B
+  runtime: vllm
+  endpoint: https://inference.example.local/sea-lion-guard/v1
+mode: signal
+format: chat
+policy_argument: true
+input_types: [text, image]
+prompt:
+  system: "You are a content safety classifier. Judge whether the Document violates the policy in the Query. Answer yes if it violates the policy, and no if it does not."
+  user: "<Query>: {{policy}}\n\n<Document>: {{content}}"
+parser:
+  type: logprob_yesno
+labels: [verdict]
+languages_validated: [en, id, ms, th, vi, tl, my, km, lo, zh, ta]

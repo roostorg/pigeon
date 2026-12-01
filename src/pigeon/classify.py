@@ -45,7 +45,12 @@ def build_prompt(
     )
     messages: list[dict] = []
     if mf.prompt.system:
-        messages.append({"role": "system", "content": mf.prompt.system})
+        # Some models carry the policy in the system message (gpt-oss-safeguard),
+        # so the system template takes the same placeholders as the user template.
+        system = mf.prompt.system.replace("{{content}}", text or "").replace(
+            "{{policy}}", policy or ""
+        )
+        messages.append({"role": "system", "content": system})
     if media_url is not None:
         # Multimodal: the Document being judged is the image. Carry it as an
         # OpenAI-style content part; providers that can see images consume it and
