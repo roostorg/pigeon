@@ -1,0 +1,19 @@
+.github/workflows/ci.yaml
+  s_ac6216cbfd8a06::t_61223d3b99c1e6 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9be3e2c96e99e6983f7d713ec866e41cbffdf61d",
+  "prompts": {},
+  "sessions": {
+    "s_ac6216cbfd8a06": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "179dd0fd-e408-405d-af3b-1c26e1426927",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
