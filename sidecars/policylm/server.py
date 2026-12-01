@@ -22,11 +22,14 @@ model instance is the bottleneck, so a lock queues concurrent callers.
 import json
 import sys
 import threading
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 RELEASE = Path(sys.argv[1]).absolute() if len(sys.argv) > 1 else Path(__file__).resolve().parent
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8901
+# Policy text + content; far above any legitimate request, far below OOM territory.
+_MAX_BODY_BYTES = 1_000_000
 
 sys.path.insert(0, str(RELEASE / "inference"))
 from policylm_infer import PolicyLM  # noqa: E402
@@ -62,12 +65,28 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/score":
             self._json(404, {"error": "not found"})
             return
-        length = int(self.headers.get("content-length", 0))
+        try:
+            length = int(self.headers.get("content-length") or 0)
+        except ValueError:
+            self._json(400, {"error": "invalid content-length"})
+            return
+        if length < 0:
+            self._json(400, {"error": "invalid content-length"})
+            return
+        if length > _MAX_BODY_BYTES:
+            self._json(413, {"error": "request body too large"})
+            return
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            self._json(400, {"error": "invalid JSON"})
+            return
+        try:
             score = _score(body.get("policy") or "", body.get("content") or "")
-        except Exception as e:  # surfaced to Pigeon as a 500
-            self._json(500, {"error": f"{type(e).__name__}: {e}"})
+        except Exception:
+            # Log the real error server-side; never leak details to the caller.
+            traceback.print_exc(file=sys.stderr)
+            self._json(500, {"error": "internal error"})
             return
         self._json(200, {"score": score})
 

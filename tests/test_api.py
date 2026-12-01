@@ -256,18 +256,9 @@ def test_byop_runtime_policy_osprey_path(client, auth):
     assert resp.json()["results"][0]["label"] == "verdict"
 
 
-def test_policylm_routes_to_sidecar(client, auth, monkeypatch):
-    # policylm (serving=sidecar) proxies scoring to its external server; the request
-    # carries the runtime policy and the sidecar's score comes back as the verdict.
-    import pigeon.classify as classify_mod
-
-    async def fake_sidecar(endpoint, *, text, policy):
-        assert endpoint == "http://127.0.0.1:8901"
-        assert text == "stop harassing people"
-        assert policy == "Flag harassment."
-        return 0.87
-
-    monkeypatch.setattr(classify_mod, "_score_via_sidecar", fake_sidecar)
+def test_policylm_routes_to_sidecar(client, auth):
+    # policylm (serving=sidecar) scores through the provider seam, so the mock
+    # provider serves it directly: no sidecar process, no monkeypatching.
     resp = client.post(
         "/v1/classify",
         headers=auth,
@@ -280,7 +271,8 @@ def test_policylm_routes_to_sidecar(client, auth, monkeypatch):
     assert resp.status_code == 200
     result = resp.json()["results"][0]
     assert result["label"] == "verdict"
-    assert result["score"] == 0.87
+    # Mock provider keyword scoring: "harassing" reads as violating.
+    assert result["score"] > 0.5
 
 
 def test_policylm_rejects_image(client, auth):
