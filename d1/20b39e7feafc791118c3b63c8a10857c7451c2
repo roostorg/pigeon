@@ -1,0 +1,27 @@
+tests/test_store.py
+  s_ac6216cbfd8a06::t_a794268560f9b8 81-82
+pyproject.toml
+  s_ac6216cbfd8a06::t_1d83812c2d4524 13,20
+src/pigeon/store/sqlite.py
+  s_ac6216cbfd8a06::t_addc9692a7c249 429-434,442,451
+tests/test_postgres_store.py
+  s_ac6216cbfd8a06::t_f03dfb66b7d547 114
+uv.lock
+  s_ac6216cbfd8a06::t_bf12d2b1c10887 11,23,25,39,51-112,170,177,179,184,191,193,198,200,202,442,444,446,540-552,569-577,635-639,660-668,807,811,813,816-818,823,827,830,832,834-840,927-994,1308,1311,1326-1369,1482,1488,1490,1500-1535,1952,1954,1956,2224,2226,2228,2425,2432-2485
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d120b39e7feafc791118c3b63c8a10857c7451c2",
+  "prompts": {},
+  "sessions": {
+    "s_ac6216cbfd8a06": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "179dd0fd-e408-405d-af3b-1c26e1426927",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
