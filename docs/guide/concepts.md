@@ -37,7 +37,7 @@ A **`completion`** model is a generative (completion-style) model rather than a 
 
 ## Providers
 
-The inference backend is a swappable seam, selected by `PIGEON_PROVIDER`: `mock`, `live` (LiteLLM, for any OpenAI-compatible endpoint), or `local` (in-process transformers). All three run the same model specs and the same `/v1/classify` contract, so you can develop against `mock` and switch to real inference without touching your rules or signals. See [Providers](providers.md).
+A Pigeon **provider** is the inference backend seam, selected by `PIGEON_PROVIDER`: `mock`, `live` (LiteLLM, for an external inference provider or a self-hosted OpenAI-compatible endpoint), or `local` (in-process transformers). All three run the same model specs and the same `/v1/classify` contract, so you can develop against `mock` and switch to real inference without touching your rules or signals. Note that Pigeon's `provider` seam is distinct from an industry *inference provider*, the hosted service that serves a model; the `live` provider is how Pigeon reaches one. See [Providers](providers.md).
 
 ## Organizations
 

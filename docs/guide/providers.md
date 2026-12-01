@@ -1,11 +1,13 @@
 # Providers
 
-The inference backend is a swappable seam, selected by `PIGEON_PROVIDER`. All three providers run the same model specs and the same [`/v1/classify`](../api/classify.md) contract, so you can develop against `mock` and switch to real inference without touching your rules or signals.
+A Pigeon **provider** is the inference backend seam, selected by `PIGEON_PROVIDER`. All three providers run the same model specs and the same [`/v1/classify`](../api/classify.md) contract, so you can develop against `mock` and switch to real inference without touching your rules or signals.
+
+> **"Provider" here is Pigeon's term, not the industry one.** In the industry, an *inference provider* is a service that hosts models and serves them over an API (Parasail, or a managed endpoint). In Pigeon, a *provider* is the internal seam that reaches inference wherever it runs. The `live` provider is how Pigeon talks to an external inference provider or a server you run yourself; it is not itself a hosting service.
 
 | `PIGEON_PROVIDER` | Backend | Use for |
 | --- | --- | --- |
 | `mock` (default) | none | tests, wiring, local dev; keyword-based scores, no network |
-| `live` | LiteLLM | any OpenAI-compatible endpoint: **Ollama**, vLLM, HF TGI, hosted APIs |
+| `live` | LiteLLM | an external inference provider or self-hosted server over an OpenAI-compatible endpoint: **Ollama**, vLLM, HF TGI, hosted APIs |
 | `local` | transformers | in-process models on MPS/CUDA/CPU (needs the `local` extra) |
 
 ## `mock`
@@ -14,7 +16,7 @@ The default. Deterministic, keyword-based scores with no network and no model. U
 
 ## `live`
 
-Use `live` for hosted or self-served endpoints. It routes chat/completion through [LiteLLM](https://docs.litellm.ai/) and HF-style classifiers over HTTP. Point each model spec's `model.endpoint` at your runtime and set the matching `model.runtime` (`ollama`, `vllm`, `hf-inference`, or `endpoint`).
+Use `live` to reach an external inference provider or a server you run yourself. It routes chat/completion through [LiteLLM](https://docs.litellm.ai/) and HF-style classifiers over HTTP. Point each model spec's `model.endpoint` at the provider or runtime and set the matching `model.runtime` (`ollama`, `vllm`, `hf-inference`, or `endpoint`).
 
 ```bash
 PIGEON_PROVIDER=live uv run --env-file .env pigeon

@@ -1,6 +1,8 @@
 # Inference
 
-This page explains how a [classify](../api/classify.md) request becomes a normalized score. The work is driven by the model spec, not by the caller. A consumer sends input and gets back a normalized list of `{label, score}` results, without ever seeing prompts, wire formats, or response paths.
+Inference is running a trained model on an input to get an output. For the safety models Pigeon serves, the input is content (and optionally a policy) and the output is a score or verdict. This page explains how a [classify](../api/classify.md) request becomes that score. The work is driven by the model spec, not by the caller. A consumer sends input and gets back a normalized list of `{label, score}` results, without ever seeing prompts, wire formats, or response paths.
+
+Where the inference actually runs is a separate concern from this pipeline. It may be an external **inference provider** (a service that hosts models and serves them over an API, such as Parasail, or a managed endpoint), a server you run yourself (Ollama, vLLM, TGI), or an in-process model. Pigeon reaches all of these through one swappable [provider](providers.md) seam, so the pipeline below is identical regardless of where the weights live.
 
 ## The pipeline
 
@@ -11,7 +13,7 @@ A `POST /v1/classify` call flows through these stages:
 3. **Dispatch by format.** The spec's `format` selects the path:
    - `classifier` goes to the provider's fixed-label classifier call.
    - `chat` builds a prompt from the spec's template and sends it to the provider's chat call.
-4. **Run the model.** The actual inference happens in the selected [provider](providers.md): `mock`, `live` (an endpoint via LiteLLM), or `local` (in-process transformers). The provider is a swappable seam, and the pipeline is identical regardless of which one runs.
+4. **Run the model.** The actual inference happens in the selected [provider](providers.md): `mock`, `live` (calls out to an external inference provider or a self-hosted endpoint via LiteLLM), or `local` (in-process transformers). The provider is a swappable seam, and the pipeline is identical regardless of which one runs.
 5. **Normalize the output.** The spec's `parser` turns the raw model output into `{label: score}`, with every score clamped to `[0, 1]`.
 6. **Return results.** A classifier returns one result per label; a policy-bound (BYOP) model returns a single `verdict`. If nothing usable comes back, the call errors.
 
