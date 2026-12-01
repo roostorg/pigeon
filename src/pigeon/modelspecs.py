@@ -10,7 +10,7 @@ from .urls import validate_inference_endpoint
 
 Runtime = Literal["ollama", "vllm", "hf-inference", "endpoint"]
 Mode = Literal["signal", "completion"]
-Format = Literal["chat", "chat-harmony", "classifier"]
+Format = Literal["chat", "chat-harmony", "classifier", "systemone"]
 InputType = Literal["text", "image", "audio"]
 
 

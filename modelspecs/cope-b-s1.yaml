@@ -1,10 +1,14 @@
 # CoPE-B-S1 (Zentropi): 25B MoE (~3.8B active) decision model that answers up to 26
 # typed policy questions in ONE forward pass (pooled-read inference, max_new_tokens=0).
-# Native protocol is System One JSON on a custom SGLang container (/v1/systemone), or
-# Zentropi's hosted /v1/label API — neither is OpenAI-compatible, so Pigeon reaches it
-# through a thin sidecar adapter speaking {policy, content} -> {score} (same pattern as
-# the PolicyLM sidecar). Multi-question batching is the future fix for per-policy
-# fan-out; the adapter exposes single-policy scoring until Pigeon's API carries it.
+# Its native protocol is System One JSON, which is not OpenAI-compatible, so Pigeon
+# reaches it through the `systemone` format: one request carries one noul question per
+# policy, which is what makes batch scoring a single forward pass.
+#
+# The endpoint and model id are backend-specific; set PIGEON_SYSTEMONE_API_KEY for hosted
+# backends. Defaults below target a self-hosted SGLang container. Alternatives:
+#   Parasail (hosted): endpoint https://api.parasail.io/v1/systemone  id parasail-cope-b-s1
+#   Zentropi (hosted): endpoint https://api.zentropi.ai/v1/systemone  id cope-b-s1
+#
 # Model card: https://huggingface.co/zentropi-ai/cope-b-s1
 # License: Apache-2.0. RMC partner: Zentropi.
 name: cope-b-s1
@@ -12,13 +16,10 @@ version: "1"
 model:
   id: zentropi-ai/cope-b-s1
   runtime: endpoint
-  endpoint: http://127.0.0.1:8902
-serving: sidecar
+  endpoint: http://127.0.0.1:30000/v1/systemone
 mode: signal
-format: chat
+format: systemone
 policy_argument: true
 input_types: [text]
-parser:
-  type: verdict
 labels: [verdict]
 languages_validated: [en]

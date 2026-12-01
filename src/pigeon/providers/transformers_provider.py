@@ -162,3 +162,10 @@ class TransformersProvider:
         raise NotImplementedError(
             "TransformersProvider does not proxy sidecar models; use the live provider."
         )
+
+    async def run_system_one(
+        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+    ) -> dict[str, float]:
+        raise NotImplementedError(
+            "TransformersProvider does not call remote System One endpoints; use the live provider."
+        )

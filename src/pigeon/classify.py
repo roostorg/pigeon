@@ -92,12 +92,35 @@ async def classify(
     registry: Registry,
     provider: ProviderClient,
     context: Optional[ClassifyContext] = None,
+    policies: Optional[dict[str, str]] = None,
 ) -> tuple[str, list[ClassifyResult]]:
     """Resolve a model reference and return (resolved_version, normalized results)."""
     resolved = registry.resolve(org_id, model_ref)
     mf = resolved.modelspec
     effective_policy = resolved.bound_policy if resolved.bound_policy is not None else policy
     text = _merge_thread_context(text, context)
+
+    if mf.format == "systemone":
+        # System One is batch-native: one request scores every question in one pass.
+        # A single `policy` is just a one-question batch keyed "verdict".
+        questions = policies if policies is not None else {"verdict": effective_policy or ""}
+        scores = await provider.run_system_one(mf, content=text, policies=questions)
+        results = [
+            ClassifyResult(label=qid, score=scores[qid])
+            for qid in questions
+            if qid in scores
+        ]
+        if not results:
+            raise ValueError("model returned no usable scores")
+        return resolved.version, results
+
+    if policies is not None:
+        # Only a batch-capable format scores many policies in one pass; fanning out N
+        # calls on any other format is the same cost, so refuse rather than hide it.
+        raise ValueError(
+            f"model '{mf.name}': batch `policies` requires a batch-capable "
+            "format (systemone)"
+        )
 
     if mf.format == "classifier":
         raw = await provider.run_classifier(mf, text=text, media_url=media_url)

@@ -110,6 +110,7 @@ def build_router(
                 registry=registry,
                 provider=provider,
                 context=req.input.context,
+                policies=req.policies,
             )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
