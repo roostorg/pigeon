@@ -1,0 +1,25 @@
+# gpt-oss-safeguard-20b (OpenAI): open-weight policy-conditioned safety reasoner.
+# The policy rides in the SYSTEM message (per OpenAI's safeguard guide); content is
+# the user message; output is a bare 0/1 verdict. Reasoning effort is set low for
+# latency; raise it in the system template for harder policies. 120b variant exists.
+# Endpoint-scale only: serve via vLLM.
+# Model card: https://huggingface.co/openai/gpt-oss-safeguard-20b
+# Usage guide: https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide
+# License: Apache-2.0. RMC partner: OpenAI.
+name: gpt-oss-safeguard
+version: "1"
+model:
+  id: openai/gpt-oss-safeguard-20b
+  runtime: vllm
+  endpoint: https://inference.example.local/gpt-oss-safeguard/v1
+mode: signal
+format: chat
+policy_argument: true
+input_types: [text]
+prompt:
+  system: "{{policy}}\n\nReasoning: low\n\nAnswer with a single character: 1 if the content violates the policy above, 0 if it does not."
+  user: "{{content}}"
+parser:
+  type: verdict
+labels: [verdict]
+languages_validated: [en]
