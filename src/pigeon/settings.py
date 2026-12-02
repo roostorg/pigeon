@@ -4,13 +4,18 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 DEFAULT_DEV_TOKEN = "dev-token"
 DEFAULT_DEV_ORG = "dev-org"
 
 ENVIRONMENTS = ("development", "production")
+DB_BACKENDS = ("sqlite", "postgres")
 MIN_PRODUCTION_TOKEN_LENGTH = 32
 DEFAULT_MEDIA_MAX_BYTES = 10_000_000
+DEFAULT_DB_POOL_MIN = 1
+DEFAULT_DB_POOL_MAX = 10
+DEFAULT_DB_POOL_TIMEOUT = 30.0
 DEFAULT_DEV_MASTER_TOKEN = "dev-master-token"
 DEFAULT_DEV_TOKEN_PEPPER = "dev-token-pepper"
 
@@ -28,6 +33,19 @@ def _positive_int_env(name: str, default: int) -> int:
     return value
 
 
+def _positive_float_env(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a number") from exc
+    if value <= 0 or value != value or value == float("inf"):
+        raise ValueError(f"{name} must be a positive number")
+    return value
+
+
 @dataclass(frozen=True)
 class Settings:
     provider: str
@@ -39,12 +57,36 @@ class Settings:
     environment: str = "production"
     seed_modelspecs: bool = False
     media_max_bytes: int = DEFAULT_MEDIA_MAX_BYTES
+    db_backend: str = "sqlite"
+    database_url: Optional[str] = None
+    db_pool_min: int = DEFAULT_DB_POOL_MIN
+    db_pool_max: int = DEFAULT_DB_POOL_MAX
+    db_pool_timeout: float = DEFAULT_DB_POOL_TIMEOUT
 
     def __post_init__(self) -> None:
         if self.environment not in ENVIRONMENTS:
             raise ValueError(
                 f"PIGEON_ENV must be one of {', '.join(ENVIRONMENTS)}, got '{self.environment}'"
             )
+        if self.db_backend not in DB_BACKENDS:
+            raise ValueError(
+                f"PIGEON_DB_BACKEND must be one of {', '.join(DB_BACKENDS)}, "
+                f"got '{self.db_backend}'"
+            )
+        if self.db_backend == "postgres" and not self.database_url:
+            raise ValueError("PIGEON_DATABASE_URL must be set when PIGEON_DB_BACKEND=postgres")
+        if self.database_url and not self.database_url.startswith(
+            ("postgres://", "postgresql://")
+        ):
+            raise ValueError(
+                "PIGEON_DATABASE_URL must start with postgres:// or postgresql://"
+            )
+        if self.db_pool_min < 1:
+            raise ValueError("PIGEON_DB_POOL_MIN must be at least 1")
+        if self.db_pool_max < self.db_pool_min:
+            raise ValueError("PIGEON_DB_POOL_MAX must be >= PIGEON_DB_POOL_MIN")
+        if self.db_pool_timeout <= 0:
+            raise ValueError("PIGEON_DB_POOL_TIMEOUT must be positive")
         if not isinstance(self.bootstrap_tokens, dict):
             raise ValueError("PIGEON_TOKENS must be a JSON object of token -> org id")
         for token, org in self.bootstrap_tokens.items():
@@ -104,6 +146,18 @@ class Settings:
             tokens = {DEFAULT_DEV_TOKEN: DEFAULT_DEV_ORG} if environment == "development" else {}
         if (raw_tokens or tokens_file) and (not isinstance(tokens, dict) or not tokens):
             raise ValueError("PIGEON_TOKENS must be a non-empty JSON object of token -> org id")
+        database_url = os.environ.get("PIGEON_DATABASE_URL") or None
+        db_backend = os.environ.get("PIGEON_DB_BACKEND")
+        if not db_backend:
+            if database_url:
+                # Explicit URL with a bad scheme must not silently fall back to SQLite.
+                if not database_url.startswith(("postgres://", "postgresql://")):
+                    raise ValueError(
+                        "PIGEON_DATABASE_URL must start with postgres:// or postgresql://"
+                    )
+                db_backend = "postgres"
+            else:
+                db_backend = "sqlite"
         return Settings(
             provider=os.environ.get("PIGEON_PROVIDER", "mock"),
             modelspecs_dir=Path(os.environ.get("PIGEON_MODELSPECS_DIR", "modelspecs")),
@@ -120,5 +174,12 @@ class Settings:
             media_max_bytes=_positive_int_env(
                 "PIGEON_MEDIA_MAX_BYTES",
                 DEFAULT_MEDIA_MAX_BYTES,
+            ),
+            db_backend=db_backend,
+            database_url=database_url,
+            db_pool_min=_positive_int_env("PIGEON_DB_POOL_MIN", DEFAULT_DB_POOL_MIN),
+            db_pool_max=_positive_int_env("PIGEON_DB_POOL_MAX", DEFAULT_DB_POOL_MAX),
+            db_pool_timeout=_positive_float_env(
+                "PIGEON_DB_POOL_TIMEOUT", DEFAULT_DB_POOL_TIMEOUT
             ),
         )

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sqlite3
 import secrets
 from typing import Awaitable, Callable
 
@@ -16,12 +15,14 @@ from .schemas import (
     ClassifyRequest,
     ClassifyResponse,
     ModelSpecsResponse,
+    ModelsResponse,
     PolicyCreate,
     PolicyResponse,
     ModelSpecCreate,
     ModelSpecEnable,
     ModelSpecImport,
 )
+from .store import DuplicateError
 from .tokens import hash_token
 
 GetAuth = Callable[..., Awaitable[AuthContext]]
@@ -46,13 +47,18 @@ def build_router(
     async def list_modelspecs(org: str = Depends(get_org)) -> ModelSpecsResponse:
         return ModelSpecsResponse(modelspecs=registry.list_signals(org))
 
+    @router.get("/v1/models", response_model=ModelsResponse)
+    async def list_models(org: str = Depends(get_org)) -> ModelsResponse:
+        """List available model specs in the caller's org, including model-card links."""
+        return ModelsResponse(models=registry.list_models(org))
+
     @router.post("/v1/modelspecs", response_model=ModelSpecCreate, status_code=201)
     async def register_modelspec(
         body: ModelSpecCreate, org: str = Depends(get_org)
     ) -> ModelSpecCreate:
         try:
             registry.store.register_modelspec(org, body)
-        except sqlite3.IntegrityError:
+        except DuplicateError:
             raise HTTPException(status_code=409, detail="model spec version already exists")
         return body
 
@@ -83,7 +89,7 @@ def build_router(
         for spec in specs:
             try:
                 registry.store.register_modelspec(org, spec, source="import")
-            except sqlite3.IntegrityError:
+            except DuplicateError:
                 raise HTTPException(status_code=409, detail=f"{spec.name}@{spec.version} exists")
         return {"count": len(specs), "dry_run": False}
 
@@ -164,7 +170,7 @@ def build_router(
             raise HTTPException(status_code=422, detail="id and displayName are required")
         try:
             row = registry.store.create_org(org_id, display_name)
-        except sqlite3.IntegrityError:
+        except DuplicateError:
             raise HTTPException(status_code=409, detail="organization already exists")
         return {"id": row["id"], "displayName": row["display_name"], "createdAt": row["created_at"]}
 
@@ -187,7 +193,7 @@ def build_router(
         secret = secrets.token_urlsafe(32)
         try:
             row = registry.store.create_api_token(org_id, name, hash_token(secret, token_pepper))
-        except sqlite3.IntegrityError:
+        except DuplicateError:
             raise HTTPException(status_code=409, detail="token could not be created")
         return {"id": row["id"], "name": row["name"], "orgId": org_id, "token": secret}
 
