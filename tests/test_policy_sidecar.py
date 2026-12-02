@@ -59,10 +59,14 @@ async def test_sidecar_rejects_blocked_endpoint():
     def handler(request: httpx.Request) -> httpx.Response:  # pragma: no cover
         raise AssertionError("must not be called")
 
+    # Build a valid spec, then point it at a blocked host. ModelSpec's endpoint
+    # validator runs at construction but not on assignment (no validate_assignment),
+    # so this reaches run_policy_sidecar's own validate_inference_endpoint() guard
+    # rather than failing in model_validate.
+    mf = _mf()
+    mf.model.endpoint = "https://metadata.google.internal"
     with pytest.raises(ValueError):
-        await _provider(handler).run_policy_sidecar(
-            _mf("https://metadata.google.internal"), text="x", policy="p"
-        )
+        await _provider(handler).run_policy_sidecar(mf, text="x", policy="p")
 
 
 async def test_sidecar_does_not_follow_redirects():
@@ -95,3 +99,17 @@ async def test_sidecar_score_is_clamped():
 
     score = await _provider(handler).run_policy_sidecar(_mf(), text="x", policy="p")
     assert score == 1.0
+
+
+async def test_local_provider_also_routes_through_sidecar():
+    # The local provider shares the same sidecar helper, so PIGEON_PROVIDER=local can
+    # front a serving=sidecar text model alongside in-process Shieldstral.
+    from pigeon.providers.transformers_provider import TransformersProvider
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url).endswith("/score")
+        return httpx.Response(200, json={"score": 0.42})
+
+    provider = TransformersProvider(sidecar_transport=httpx.MockTransport(handler))
+    score = await provider.run_policy_sidecar(_mf(), text="x", policy="p")
+    assert score == 0.42

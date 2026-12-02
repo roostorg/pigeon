@@ -6,6 +6,7 @@ import httpx
 
 from ..modelspecs import ModelSpec
 from ..urls import validate_inference_endpoint, validate_media_url
+from .sidecar import score_policy_via_sidecar
 
 # LiteLLM model-name prefixes per runtime. See https://docs.litellm.ai/docs/providers
 _RUNTIME_PREFIX = {
@@ -106,19 +107,10 @@ class LiteLLMProvider:
     async def run_policy_sidecar(
         self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
     ) -> float:
-        endpoint = mf.model.endpoint
-        if not endpoint:
-            raise ValueError(f"model '{mf.name}': serving=sidecar requires model.endpoint")
-        url = validate_inference_endpoint(endpoint).rstrip("/") + "/score"
-        async with httpx.AsyncClient(
-            timeout=self._timeout, follow_redirects=False, transport=self._transport
-        ) as client:
-            response = await client.post(
-                url, json={"policy": policy or "", "content": text or ""}
-            )
-            response.raise_for_status()
-            body = response.json()
-        score = body.get("score") if isinstance(body, dict) else None
-        if not isinstance(score, (int, float)):
-            raise ValueError(f"model '{mf.name}': sidecar returned no numeric score")
-        return min(1.0, max(0.0, float(score)))
+        return await score_policy_via_sidecar(
+            mf,
+            text=text,
+            policy=policy,
+            timeout_s=self._timeout,
+            transport=self._transport,
+        )
