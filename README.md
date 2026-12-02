@@ -65,6 +65,11 @@ uv run --env-file .env pigeon # serves on http://127.0.0.1:8900
 Nothing loads `.env` automatically, so pass `--env-file` (or export the variables yourself).
 The example file sets `PIGEON_ENV=development`; without it Pigeon runs in production mode.
 
+`uv run pytest` alone exercises the SQLite store; the PostgreSQL store tests are skipped unless
+`PIGEON_TEST_DATABASE_URL` points at a reachable Postgres (see [Docker](#docker)). CI
+(`.github/workflows/ci.yaml`) runs the full suite against **both** SQLite and a PostgreSQL 16
+service on every push and PR to `main`/`prototype`, so the Postgres path is covered there.
+
 ### Model spec registry and database
 
 The database is the runtime source of truth for model specs, and the catalog is **per org**.
