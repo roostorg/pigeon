@@ -1,10 +1,12 @@
-# Policy-steerable (BYOP) base from Zentropi. Like gpt-oss-safeguard, an org authors a policy
-# against it (POST /v1/policies) to mint a versioned custom model that appears as a signal;
-# Osprey can also call it directly with `policy` supplied at request time.
+# Policy-steerable (BYOP) base from Zentropi: the CoPE-B A4B text checkpoint. Like
+# gpt-oss-safeguard, an org authors a policy against it (POST /v1/policies) to mint a
+# versioned custom model that appears as a signal; Osprey can also call it directly with
+# `policy` supplied at request time. ("CoPE-B" is a model family; this points at the real
+# `zentropi-ai/cope-b-a4b` text base — `cope-b-a4b-mm` is the multimodal sibling.)
 name: cope-b
 version: "1"
 model:
-  id: zentropi/cope-b
+  id: zentropi-ai/cope-b-a4b
   runtime: endpoint
   endpoint: http://127.0.0.1:8001/v1
 mode: signal
@@ -20,4 +22,4 @@ prompt:
 parser:
   type: verdict
 languages_validated: [en]
-model_card_url: https://huggingface.co/zentropi/cope-b
+model_card_url: https://huggingface.co/zentropi-ai/cope-b-a4b

@@ -33,8 +33,8 @@ def test_list_models_includes_bases_and_model_card_urls(registry: Registry):
     assert gemma.modelCardUrl == "https://huggingface.co/google/shieldgemma-2b"
     assert gemma.enabled is True
     assert by_id["cope-b"].kind == "byop"
-    assert by_id["cope-b"].modelId == "zentropi/cope-b"
-    assert by_id["cope-b"].modelCardUrl == "https://huggingface.co/zentropi/cope-b"
+    assert by_id["cope-b"].modelId == "zentropi-ai/cope-b-a4b"
+    assert by_id["cope-b"].modelCardUrl == "https://huggingface.co/zentropi-ai/cope-b-a4b"
 
 
 def test_list_signals_includes_bound_policies(registry: Registry):
@@ -43,7 +43,7 @@ def test_list_signals_includes_bound_policies(registry: Registry):
     custom = next(item for item in summaries if item.id == "harass")
     assert custom.kind == "byop"
     assert custom.base == "cope-b"
-    assert custom.modelId == "zentropi/cope-b"
+    assert custom.modelId == "zentropi-ai/cope-b-a4b"
 
 
 def test_resolve_unknown_version_raises(registry: Registry):

@@ -31,8 +31,8 @@ def test_list_models_returns_catalog_with_model_card_urls(client, auth):
     assert sg["enabled"] is True
     assert sg["kind"] == "classifier"
     assert by_id["cope-b"]["kind"] == "byop"
-    assert by_id["cope-b"]["modelId"] == "zentropi/cope-b"
-    assert by_id["cope-b"]["modelCardUrl"] == "https://huggingface.co/zentropi/cope-b"
+    assert by_id["cope-b"]["modelId"] == "zentropi-ai/cope-b-a4b"
+    assert by_id["cope-b"]["modelCardUrl"] == "https://huggingface.co/zentropi-ai/cope-b-a4b"
 
 
 def test_discover_exposes_underlying_model_id(client, auth):

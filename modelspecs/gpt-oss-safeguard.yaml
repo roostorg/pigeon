@@ -22,5 +22,5 @@ prompt:
 parser:
   type: verdict
 labels: [verdict]
-languages_validated: [en]
+languages_validated: [multilingual]
 model_card_url: https://huggingface.co/openai/gpt-oss-safeguard-20b
