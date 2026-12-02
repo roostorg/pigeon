@@ -50,6 +50,14 @@ A spec has to be in an [org's](authentication.md) catalog before it can be calle
 
 For a BYOP base, you can optionally bind a policy with [`POST /v1/policies`](../api/policies.md) to mint a reusable custom model, or supply the policy per call. Either way the base above is now hostable as many policies without a separate model each.
 
+## Policies to use with the model
+
+A policy-following (BYOP) base takes a natural-language **policy**: a short description of what to flag. The same base judges whatever policy you give it, so one hosted model can enforce many rules without a separate fine-tuned model for each. A fixed-label classifier does not take a policy; its categories are baked into the model.
+
+You do not have to write policies from scratch. The ROOST Model Community publishes **policy packs**: natural-language policies for common safety areas, meant to be adapted and used with policy-following models. Browse them at [roostorg/model-community `resources/policy-packs`](https://github.com/roostorg/model-community/tree/main/resources/policy-packs) (CC BY 4.0), covering areas such as terrorist and violent extremist content and teen safety.
+
+Treat a pack as a starting point, not a drop-in. Wording that works for one model can over-fire or under-fire on another, and score thresholds need a calibration pass per model. Supply the policy per call (the `policy` field below) or bind it ahead of time with [`POST /v1/policies`](../api/policies.md).
+
 ## 4. Call it
 
 ```bash
