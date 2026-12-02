@@ -6,6 +6,7 @@ import httpx
 
 from ..modelspecs import ModelSpec
 from ..urls import validate_inference_endpoint, validate_media_url
+from .sidecar import score_policy_via_sidecar
 
 # LiteLLM model-name prefixes per runtime. See https://docs.litellm.ai/docs/providers
 _RUNTIME_PREFIX = {
@@ -25,9 +26,16 @@ class LiteLLMProvider:
     """Live provider. Chat/completion goes through LiteLLM; fixed-label classifiers hit an
     HF-style text-classification endpoint directly (LiteLLM targets generative APIs)."""
 
-    def __init__(self, timeout_s: float = 30.0, media_max_bytes: int = 10_000_000):
+    def __init__(
+        self,
+        timeout_s: float = 30.0,
+        media_max_bytes: int = 10_000_000,
+        transport: Optional[httpx.AsyncBaseTransport] = None,
+    ):
         self._timeout = timeout_s
         self._media_max_bytes = media_max_bytes
+        # Test seam: lets unit tests serve HTTP paths via httpx.MockTransport.
+        self._transport = transport
 
     async def run_chat(self, mf: ModelSpec, messages: list[dict]) -> str:
         import litellm
@@ -95,3 +103,14 @@ class LiteLLMProvider:
                 response = await client.post(url, json={"inputs": text or ""})
             response.raise_for_status()
             return response.json()
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        return await score_policy_via_sidecar(
+            mf,
+            text=text,
+            policy=policy,
+            timeout_s=self._timeout,
+            transport=self._transport,
+        )
