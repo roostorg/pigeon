@@ -41,7 +41,7 @@ It targets `@roostorg/coop-types` `^3.0.0`.
 
 - **Discover** (`GET /v1/modelspecs`): lists the signals an org can use. Fixed-label classifiers fan out to one label each; policy-bound BYOP custom models appear as a single verdict signal.
 - **Models** (`GET /v1/models`): lists every available model spec in the org catalog (including BYOP bases), with `modelId` and optional `modelCardUrl` from each modelspec's `model_card_url` (an explicit docs/card link, not inferred from `model.id`).
-- **Classify** (`POST /v1/classify`): input in, normalized `[{label, score}]` out. The caller never sees prompts, wire formats, or response paths. Accepts `text`, a `mediaUrl` image, or both; a model spec that declares `image` in `input_types` (e.g. Shieldstral, SEA-LION-Guard) scores the image, while a text-only base returns 422 for `mediaUrl`.
+- **Classify** (`POST /v1/classify`): input in, normalized `[{label, score}]` out. The caller never sees prompts, wire formats, or response paths. Accepts `text`, a `mediaUrl` image, or both; a model spec that declares `image` in `input_types` (e.g. Shieldstral) scores the image, while a text-only base returns 422 for `mediaUrl`.
 - **Policy management** (`POST /v1/policies`): author a policy against a policy-steerable base (CoPE-B, Shieldstral, SEA-LION-Guard, gpt-oss-safeguard, …) to mint a versioned custom model. This is the "build a custom model from an open-weight base" path.
 
 ## Model kinds
