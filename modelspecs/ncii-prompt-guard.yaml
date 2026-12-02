@@ -1,0 +1,20 @@
+# NCII Prompt Guard (Hugging Face ML & Society): ~270M CPU-friendly text classifier
+# that scores image/video-editing prompts for non-consensual intimate imagery risk
+# BEFORE they reach a generation model. Fixed classifier; the 3-class variant is the
+# default (a 5-class variant exists as hfmlsoc/ncii-prompt-guard-5c).
+# Model card: https://huggingface.co/hfmlsoc/ncii-prompt-guard-3c
+# License: MIT. RMC partner: Hugging Face.
+name: ncii-prompt-guard
+version: "1"
+model:
+  id: hfmlsoc/ncii-prompt-guard-3c
+  runtime: hf-inference
+  endpoint: https://inference.example.local/ncii-prompt-guard
+mode: signal
+format: classifier
+input_types: [text]
+parser:
+  type: classifier
+# Labels come from the served model's class map; leave unset to pass them through.
+languages_validated: [en]
+model_card_url: https://huggingface.co/hfmlsoc/ncii-prompt-guard-3c

@@ -1,0 +1,21 @@
+# Mila Suicide-Prevention Output Guardrail (beta): 0.3B mmBERT sequence classifier
+# returning p(unsafe) for a single assistant response (512-token cap). Purpose-built
+# for OUTPUT moderation; the training constitution is baked in, so this is a fixed
+# classifier, not BYOP. Thresholds are tunable (tau=0.08 reaches 99% recall in English).
+# Model card: https://huggingface.co/mila-ai4h/Mila-Suicide-Prevention-Output-Guardrail
+# License: Apache-2.0. RMC partner: Mila.
+name: mila-suicide-prevention
+version: "1"
+model:
+  id: mila-ai4h/Mila-Suicide-Prevention-Output-Guardrail
+  runtime: hf-inference
+  # Set to your HF text-classification endpoint serving the model.
+  endpoint: https://inference.example.local/mila-guardrail
+mode: signal
+format: classifier
+input_types: [text]
+parser:
+  type: classifier
+labels: [unsafe]
+languages_validated: [en, fr]
+model_card_url: https://huggingface.co/mila-ai4h/Mila-Suicide-Prevention-Output-Guardrail
