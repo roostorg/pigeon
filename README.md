@@ -214,14 +214,27 @@ endpoint sees it too.
 
 ### Sidecar-served models (`serving: sidecar`)
 
-Some models can't run in Pigeon's process or speak an OpenAI-compatible API — e.g. PolicyLM pins
-`transformers<5` (conflicts with Shieldstral's transformers 5), and CoPE-B-S1's native System One
-protocol isn't OpenAI-compatible. A model spec with `serving: sidecar` tells Pigeon to proxy
-scoring to a standalone server at `model.endpoint` that speaks a thin `POST /score {policy,
-content} -> {score}` protocol (see `sidecars/policylm/`). This is a per-spec routing choice that
-works under any provider: the `live` and `local` providers both front sidecar specs through the
-same validated helper, and `mock` scores them deterministically. One Pigeon can therefore serve
-in-process Shieldstral for images and a sidecar text model (PolicyLM) at the same time.
+Some models can't run in Pigeon's process. PolicyLM, for example, pins `transformers<5`
+(conflicts with Shieldstral's transformers 5), so it runs in its own venv. A model spec with
+`serving: sidecar` tells Pigeon to proxy scoring to a standalone server at `model.endpoint` that
+speaks a thin `POST /score {policy, content} -> {score}` protocol (see `sidecars/policylm/`).
+This is a per-spec routing choice that works under any provider: the `live` and `local` providers
+both front sidecar specs through the same validated helper, and `mock` scores them
+deterministically. One Pigeon can therefore serve in-process Shieldstral for images and a sidecar
+text model (PolicyLM) at the same time.
+
+### System One (`format: systemone`) — native batch policy scoring
+
+CoPE-B-S1's native **System One** protocol answers many typed policy questions in a single
+forward pass (up to 26), but it isn't OpenAI-compatible. Rather than a sidecar, Pigeon models it
+as the native `format: systemone`: the `live` provider builds the System One request and reads the
+noul scores back directly — no second process to run. The bearer token comes from
+`PIGEON_SYSTEMONE_API_KEY` (matching how endpoint keys are read elsewhere); `model.endpoint` and
+`model.id` are backend-specific (self-hosted SGLang, or hosted Parasail/Zentropi).
+
+Because the forward pass answers many policies at once, `POST /v1/classify` accepts a `policies`
+map for **batch scoring** — one request scores a piece of content against many policies natively.
+A batch request is only valid for a `systemone` model and 422s on any other format.
 
 ## Layout
 
