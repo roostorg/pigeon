@@ -1,9 +1,9 @@
-# Policy-steerable (BYOP) base from Zentropi: the CoPE-B A4B text checkpoint. Like
-# gpt-oss-safeguard, an org authors a policy against it (POST /v1/policies) to mint a
+# Policy-steerable (BYOP) base from Zentropi: CoPE-B-A4B, an open-licensed RMC Partner model.
+# Like gpt-oss-safeguard, an org authors a policy against it (POST /v1/policies) to mint a
 # versioned custom model that appears as a signal; Osprey can also call it directly with
-# `policy` supplied at request time. ("CoPE-B" is a model family; this points at the real
-# `zentropi-ai/cope-b-a4b` text base — `cope-b-a4b-mm` is the multimodal sibling.)
-name: cope-b
+# `policy` supplied at request time. The sibling open RMC CoPE model is CoPE-B-S1 (a System
+# One decision model served via the sidecar — see cope-b-s1.yaml).
+name: cope-b-a4b
 version: "1"
 model:
   id: zentropi-ai/cope-b-a4b
