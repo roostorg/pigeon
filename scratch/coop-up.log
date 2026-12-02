@@ -1,0 +1,59 @@
+
+> coop@0.0.0 up
+> docker compose up --detach postgres clickhouse hma scylla redis otel-collector && (open http://localhost:16686 || xdg-open http://localhost:16686)
+
+time="2026-10-07T15:24:57-04:00" level=warning msg="The \"CI\" variable is not set. Defaulting to a blank string."
+ Network coop_default Creating 
+ Network coop_default Created 
+ Container coop-postgres-1 Creating 
+ Container coop-jaeger-1 Creating 
+ Container coop-redis-1 Creating 
+ Container coop-scylla-1 Creating 
+ Container coop-clickhouse-1 Creating 
+ Container coop-redis-1 Created 
+ Container coop-jaeger-1 Created 
+ Container coop-otel-collector-1 Creating 
+ Container coop-scylla-1 Created 
+ Container coop-postgres-1 Created 
+ Container coop-hma-1 Creating 
+ Container coop-clickhouse-1 Created 
+ Container coop-otel-collector-1 Created 
+ Container coop-hma-1 Created 
+ Container coop-redis-1 Starting 
+ Container coop-clickhouse-1 Starting 
+ Container coop-jaeger-1 Starting 
+ Container coop-postgres-1 Starting 
+ Container coop-scylla-1 Starting 
+ Container coop-clickhouse-1 Started 
+ Container coop-jaeger-1 Started 
+ Container coop-otel-collector-1 Starting 
+ Container coop-scylla-1 Started 
+ Container coop-redis-1 Started 
+ Container coop-postgres-1 Started 
+ Container coop-hma-1 Starting 
+ Container coop-otel-collector-1 Started 
+ Container coop-hma-1 Started 
+npm notice
+npm notice New minor version of npm available! 11.8.0 -> 11.21.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.0
+npm notice To update run: npm install -g npm@11.21.0
+npm notice
+
+> coop@0.0.0 prepare
+> husky
+
+
+changed 9 packages, and audited 374 packages in 1m
+
+68 packages are looking for funding
+  run `npm fund` for details
+
+46 vulnerabilities (44 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.

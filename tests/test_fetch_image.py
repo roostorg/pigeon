@@ -95,3 +95,36 @@ async def test_fetch_image_http_error_is_value_error():
 
     with pytest.raises(ValueError, match="could not fetch image"):
         await _fetch_image("https://cdn.test/a.png", transport=_transport(handler))
+
+
+async def test_fetch_image_rejects_decompression_bomb(monkeypatch):
+    # A small compressed payload that decodes to more pixels than the budget must be
+    # rejected: Pillow's bomb warning is promoted to an error inside _fetch_image.
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 64)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        # 100x100 solid image compresses tiny but decodes to 10_000 pixels.
+        buf = io.BytesIO()
+        Image.new("RGB", (100, 100), color=(0, 0, 0)).save(buf, format="PNG")
+        return httpx.Response(
+            200, content=buf.getvalue(), headers={"content-type": "image/png"}
+        )
+
+    with pytest.raises(ValueError, match="not a decodable image"):
+        await _fetch_image("https://cdn.test/a.png", transport=_transport(handler))
+
+
+async def test_fetch_image_truncated_image_is_value_error():
+    # A valid JPEG header followed by a cut-off body raises OSError during decode;
+    # _fetch_image must translate that to a 422-mapped ValueError, not a 500.
+    full = io.BytesIO()
+    Image.new("RGB", (64, 64), color=(10, 200, 10)).save(full, format="JPEG")
+    truncated = full.getvalue()[: len(full.getvalue()) // 2]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, content=truncated, headers={"content-type": "image/jpeg"}
+        )
+
+    with pytest.raises(ValueError, match="not a decodable image"):
+        await _fetch_image("https://cdn.test/a.jpg", transport=_transport(handler))

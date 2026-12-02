@@ -1,0 +1,634 @@
+=== down -v ===
+ Container coop-hma-1 Stopping 
+ Container coop-otel-collector-1 Stopping 
+ Container coop-clickhouse-1 Stopping 
+ Container coop-redis-1 Stopping 
+ Container coop-scylla-1 Stopping 
+ Container coop-otel-collector-1 Stopped 
+ Container coop-otel-collector-1 Removing 
+ Container coop-redis-1 Stopped 
+ Container coop-redis-1 Removing 
+ Container coop-otel-collector-1 Removed 
+ Container coop-jaeger-1 Stopping 
+ Container coop-redis-1 Removed 
+ Container coop-jaeger-1 Stopped 
+ Container coop-jaeger-1 Removing 
+ Container coop-jaeger-1 Removed 
+ Container coop-hma-1 Stopped 
+ Container coop-hma-1 Removing 
+ Container coop-hma-1 Removed 
+ Container coop-postgres-1 Stopping 
+ Container coop-scylla-1 Stopped 
+ Container coop-scylla-1 Removing 
+ Container coop-scylla-1 Removed 
+ Container coop-clickhouse-1 Stopped 
+ Container coop-clickhouse-1 Removing 
+ Container coop-clickhouse-1 Removed 
+ Container coop-postgres-1 Stopped 
+ Container coop-postgres-1 Removing 
+ Container coop-postgres-1 Removed 
+ Network coop_default Removing 
+ Volume coop_pg_data Removing 
+ Volume coop_redis_data Removing 
+ Volume coop_scylla_data Removing 
+ Volume coop_clickhouse_data Removing 
+ Volume coop_pg_data Removed 
+ Volume coop_redis_data Removed 
+ Network coop_default Removed 
+ Volume coop_clickhouse_data Removed 
+ Volume coop_scylla_data Removed 
+=== up ===
+ Image node:24.21.0-bookworm-slim Pulling 
+ Image node:24.21.0-bookworm-slim Pulling 
+ 4fafc9a89135 Pulling fs layer 0B
+ c75f989a229d Pulling fs layer 0B
+ 49ac4e8e4295 Pulling fs layer 0B
+ 9e7afa9c9ea0 Pulling fs layer 0B
+ c1a924fd4d24 Pulling fs layer 0B
+ 4fafc9a89135 Download complete 0B
+ 49ac4e8e4295 Download complete 0B
+ c1a924fd4d24 Download complete 0B
+ 9e7afa9c9ea0 Downloading 1.049MB
+ 9e7afa9c9ea0 Downloading 1.049MB
+ e427bcc940a1 Download complete 0B
+ 9e7afa9c9ea0 Downloading 2.097MB
+ c75f989a229d Downloading 2.097MB
+ 4fafc9a89135 Pulling fs layer 0B
+ 49ac4e8e4295 Pulling fs layer 0B
+ c75f989a229d Pulling fs layer 0B
+ 9e7afa9c9ea0 Pulling fs layer 0B
+ c1a924fd4d24 Pulling fs layer 0B
+ c75f989a229d Downloading 2.097MB
+ 9e7afa9c9ea0 Downloading 2.097MB
+ 9e7afa9c9ea0 Downloading 2.097MB
+ c1a924fd4d24 Download complete 0B
+ e427bcc940a1 Download complete 0B
+ 4fafc9a89135 Download complete 0B
+ 49ac4e8e4295 Download complete 0B
+ c75f989a229d Downloading 2.097MB
+ c75f989a229d Downloading 3.146MB
+ 1bcd41566076 Downloading 1.049MB
+ 9e7afa9c9ea0 Downloading 3.146MB
+ 1bcd41566076 Downloading 1.049MB
+ c75f989a229d Downloading 3.146MB
+ 9e7afa9c9ea0 Downloading 3.146MB
+ 1bcd41566076 Downloading 2.097MB
+ c75f989a229d Downloading 4.194MB
+ 9e7afa9c9ea0 Downloading 4.194MB
+ c75f989a229d Downloading 4.194MB
+ 1bcd41566076 Downloading 2.097MB
+ 9e7afa9c9ea0 Downloading 4.194MB
+ c75f989a229d Downloading 5.243MB
+ 1bcd41566076 Download complete 0B
+ c75f989a229d Downloading 5.243MB
+ 9e7afa9c9ea0 Downloading 4.194MB
+ 1bcd41566076 Download complete 0B
+ 9e7afa9c9ea0 Downloading 4.194MB
+ c75f989a229d Downloading 5.243MB
+ 9e7afa9c9ea0 Downloading 5.243MB
+ c75f989a229d Downloading 5.243MB
+ 9e7afa9c9ea0 Downloading 5.243MB
+ c75f989a229d Downloading 6.291MB
+ 9e7afa9c9ea0 Downloading 6.291MB
+ 9e7afa9c9ea0 Downloading 6.291MB
+ c75f989a229d Downloading 6.291MB
+ c75f989a229d Downloading 7.34MB
+ 9e7afa9c9ea0 Downloading 7.34MB
+ c75f989a229d Downloading 7.34MB
+ 9e7afa9c9ea0 Downloading 7.34MB
+ 9e7afa9c9ea0 Downloading 8.389MB
+ c75f989a229d Downloading 8.389MB
+ c75f989a229d Downloading 8.389MB
+ 9e7afa9c9ea0 Downloading 8.389MB
+ c75f989a229d Downloading 8.389MB
+ 9e7afa9c9ea0 Downloading 8.389MB
+ c75f989a229d Downloading 8.389MB
+ 9e7afa9c9ea0 Downloading 8.389MB
+ c75f989a229d Downloading 10.49MB
+ 9e7afa9c9ea0 Downloading 10.49MB
+ c75f989a229d Downloading 10.49MB
+ 9e7afa9c9ea0 Downloading 10.49MB
+ c75f989a229d Downloading 11.53MB
+ 9e7afa9c9ea0 Downloading 11.53MB
+ c75f989a229d Downloading 11.53MB
+ 9e7afa9c9ea0 Downloading 11.53MB
+ c75f989a229d Downloading 12.58MB
+ 9e7afa9c9ea0 Downloading 12.58MB
+ c75f989a229d Downloading 12.58MB
+ 9e7afa9c9ea0 Downloading 12.58MB
+ c75f989a229d Downloading 12.58MB
+ 9e7afa9c9ea0 Downloading 12.58MB
+ c75f989a229d Downloading 12.58MB
+ 9e7afa9c9ea0 Downloading 12.58MB
+ c75f989a229d Downloading 13.63MB
+ 9e7afa9c9ea0 Downloading 13.63MB
+ c75f989a229d Downloading 13.63MB
+ 9e7afa9c9ea0 Downloading 13.63MB
+ c75f989a229d Downloading 14.68MB
+ 9e7afa9c9ea0 Downloading 13.63MB
+ c75f989a229d Downloading 14.68MB
+ 9e7afa9c9ea0 Downloading 13.63MB
+ c75f989a229d Downloading 14.68MB
+ 9e7afa9c9ea0 Downloading 14.68MB
+ c75f989a229d Downloading 14.68MB
+ 9e7afa9c9ea0 Downloading 14.68MB
+ c75f989a229d Downloading 15.73MB
+ c75f989a229d Downloading 15.73MB
+ 9e7afa9c9ea0 Downloading 14.68MB
+ 9e7afa9c9ea0 Downloading 14.68MB
+ c75f989a229d Downloading 16.78MB
+ 9e7afa9c9ea0 Downloading 16.78MB
+ c75f989a229d Downloading 16.78MB
+ 9e7afa9c9ea0 Downloading 16.78MB
+ c75f989a229d Downloading 16.78MB
+ 9e7afa9c9ea0 Downloading 17.83MB
+ c75f989a229d Downloading 16.78MB
+ 9e7afa9c9ea0 Downloading 17.83MB
+ c75f989a229d Downloading 18.87MB
+ 9e7afa9c9ea0 Downloading 18.87MB
+ c75f989a229d Downloading 18.87MB
+ 9e7afa9c9ea0 Downloading 18.87MB
+ 9e7afa9c9ea0 Downloading 18.87MB
+ c75f989a229d Downloading 18.87MB
+ c75f989a229d Downloading 18.87MB
+ 9e7afa9c9ea0 Downloading 18.87MB
+ 9e7afa9c9ea0 Downloading 19.92MB
+ c75f989a229d Downloading 19.92MB
+ c75f989a229d Downloading 19.92MB
+ 9e7afa9c9ea0 Downloading 19.92MB
+ c75f989a229d Downloading 20.97MB
+ 9e7afa9c9ea0 Downloading 20.97MB
+ c75f989a229d Downloading 20.97MB
+ 9e7afa9c9ea0 Downloading 20.97MB
+ c75f989a229d Downloading 22.02MB
+ 9e7afa9c9ea0 Downloading 22.02MB
+ 9e7afa9c9ea0 Downloading 22.02MB
+ c75f989a229d Downloading 22.02MB
+ c75f989a229d Downloading 23.07MB
+ 9e7afa9c9ea0 Downloading 23.07MB
+ c75f989a229d Downloading 23.07MB
+ 9e7afa9c9ea0 Downloading 23.07MB
+ c75f989a229d Downloading 24.12MB
+ 9e7afa9c9ea0 Downloading 24.12MB
+ c75f989a229d Downloading 24.12MB
+ 9e7afa9c9ea0 Downloading 24.12MB
+ 9e7afa9c9ea0 Downloading 24.12MB
+ c75f989a229d Downloading 24.12MB
+ 9e7afa9c9ea0 Downloading 24.12MB
+ c75f989a229d Downloading 24.12MB
+ c75f989a229d Downloading 25.17MB
+ 9e7afa9c9ea0 Downloading 25.17MB
+ 9e7afa9c9ea0 Downloading 25.17MB
+ c75f989a229d Downloading 25.17MB
+ c75f989a229d Downloading 26.21MB
+ 9e7afa9c9ea0 Downloading 26.21MB
+ c75f989a229d Downloading 26.21MB
+ 9e7afa9c9ea0 Downloading 26.21MB
+ c75f989a229d Downloading 27.26MB
+ 9e7afa9c9ea0 Downloading 27.26MB
+ c75f989a229d Downloading 27.26MB
+ 9e7afa9c9ea0 Downloading 27.26MB
+ c75f989a229d Download complete 0B
+ 9e7afa9c9ea0 Downloading 28.31MB
+ c75f989a229d Download complete 0B
+ 9e7afa9c9ea0 Downloading 28.31MB
+ c75f989a229d Extracting 1B
+ c75f989a229d Extracting 1B
+ 9e7afa9c9ea0 Downloading 29.36MB
+ 9e7afa9c9ea0 Downloading 29.36MB
+ c75f989a229d Extracting 1B
+ c75f989a229d Extracting 1B
+ 9e7afa9c9ea0 Downloading 30.99MB
+ 9e7afa9c9ea0 Downloading 30.99MB
+ c75f989a229d Extracting 1B
+ c75f989a229d Extracting 1B
+ 9e7afa9c9ea0 Downloading 32.51MB
+ 9e7afa9c9ea0 Downloading 32.51MB
+ c75f989a229d Extracting 1B
+ c75f989a229d Extracting 1B
+ 9e7afa9c9ea0 Downloading 33.55MB
+ 9e7afa9c9ea0 Downloading 33.55MB
+ c75f989a229d Pull complete 0B
+ c75f989a229d Pull complete 0B
+ 9e7afa9c9ea0 Downloading 35.65MB
+ 9e7afa9c9ea0 Downloading 35.65MB
+ 49ac4e8e4295 Pull complete 0B
+ 49ac4e8e4295 Pull complete 0B
+ 9e7afa9c9ea0 Downloading 36.7MB
+ 9e7afa9c9ea0 Downloading 36.7MB
+ 9e7afa9c9ea0 Downloading 38.8MB
+ 9e7afa9c9ea0 Downloading 38.8MB
+ 9e7afa9c9ea0 Downloading 39.85MB
+ 9e7afa9c9ea0 Downloading 39.85MB
+ 9e7afa9c9ea0 Downloading 40.89MB
+ 9e7afa9c9ea0 Downloading 40.89MB
+ 9e7afa9c9ea0 Downloading 42.99MB
+ 9e7afa9c9ea0 Downloading 42.99MB
+ 9e7afa9c9ea0 Downloading 44.04MB
+ 9e7afa9c9ea0 Downloading 44.04MB
+ 9e7afa9c9ea0 Downloading 46.14MB
+ 9e7afa9c9ea0 Downloading 46.14MB
+ 9e7afa9c9ea0 Downloading 47.19MB
+ 9e7afa9c9ea0 Downloading 47.19MB
+ 9e7afa9c9ea0 Downloading 48.23MB
+ 9e7afa9c9ea0 Downloading 48.23MB
+ 9e7afa9c9ea0 Downloading 49.28MB
+ 9e7afa9c9ea0 Downloading 49.28MB
+ 9e7afa9c9ea0 Download complete 0B
+ 9e7afa9c9ea0 Download complete 0B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 9e7afa9c9ea0 Extracting 1B
+ 4fafc9a89135 Pull complete 0B
+ c1a924fd4d24 Pull complete 0B
+ c1a924fd4d24 Pull complete 0B
+ 9e7afa9c9ea0 Pull complete 0B
+ Image node:24.21.0-bookworm-slim Pulled 
+ 4fafc9a89135 Pull complete 0B
+ 9e7afa9c9ea0 Pull complete 0B
+ Image node:24.21.0-bookworm-slim Pulled 
+ Image coop-test Building 
+ Image coop-backend Building 
+ Image coop-hma Building 
+ Image coop-client Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.81kB done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.70kB done
+#2 DONE 0.0s
+
+#3 [client internal] load build definition from Dockerfile
+#3 transferring dockerfile: 2.17kB done
+#3 DONE 0.0s
+
+#4 [client internal] load metadata for docker.io/library/node:24.21.0-bookworm-slim
+#4 DONE 0.0s
+
+#5 [backend internal] load .dockerignore
+#5 transferring context: 372B done
+#5 DONE 0.0s
+
+#6 [backend client_base 1/9] FROM docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#6 resolve docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 done
+#6 DONE 0.1s
+
+#7 [client internal] load build context
+#7 transferring context: 16.68MB 0.2s done
+#7 DONE 0.9s
+
+#8 [client client_base 2/9] WORKDIR /app
+#8 DONE 0.8s
+
+#9 [backend internal] load build context
+#9 transferring context: 5.96MB 0.2s done
+#9 DONE 0.9s
+
+#10 [backend server_base 3/8] RUN npm install -g pnpm@11.28.2
+#10 ...
+
+#11 [client client_base 3/9] RUN npm install -g pnpm@11.28.2
+#11 1.713 
+#11 1.713 added 1 package in 1s
+#11 1.713 
+#11 1.713 1 package is looking for funding
+#11 1.713   run `npm fund` for details
+#11 1.713 npm notice
+#11 1.713 npm notice New major version of npm available! 11.19.0 -> 12.2.0
+#11 1.713 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+#11 1.713 npm notice To update run: npm install -g npm@12.2.0
+#11 1.713 npm notice
+#11 DONE 1.8s
+
+#10 [backend server_base 3/8] RUN npm install -g pnpm@11.28.2
+#10 1.865 
+#10 1.865 added 1 package in 1s
+#10 1.865 
+#10 1.865 1 package is looking for funding
+#10 1.865   run `npm fund` for details
+#10 1.866 npm notice
+#10 1.866 npm notice New major version of npm available! 11.19.0 -> 12.2.0
+#10 1.866 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+#10 1.866 npm notice To update run: npm install -g npm@12.2.0
+#10 1.866 npm notice
+#10 DONE 1.9s
+
+#12 [client client_base 4/9] COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+#12 DONE 0.1s
+
+#13 [client client_base 5/9] COPY client/package.json ./client/
+#13 DONE 0.1s
+
+#14 [backend server_base 4/8] COPY [pnpm-lock.yaml, pnpm-workspace.yaml, package.json, ./]
+#14 DONE 0.1s
+
+#15 [client client_base 6/9] COPY client/eslint/ ./client/eslint/
+#15 DONE 0.1s
+
+#16 [backend server_base 5/8] COPY [server/package.json, ./server/]
+#16 DONE 0.1s
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 0.805 ? Verifying lockfile against supply-chain policies (1943 entries)...
+#17 0.853 Lockfile is up to date, resolution step is skipped
+#17 1.010 Progress: resolved 1, reused 0, downloaded 0, added 0
+#17 1.174 .                                        |    +1209 ++++++++++++++++++++++++++++
+#17 1.864 Packages are copied from the content-addressable store to the virtual store.
+#17 1.864   Content-addressable store is at: /root/.local/share/pnpm/store/v11
+#17 1.864   Virtual store is at:             node_modules/.pnpm
+#17 2.009 Progress: resolved 1209, reused 0, downloaded 5, added 5
+#17 3.010 Progress: resolved 1209, reused 0, downloaded 57, added 57
+#17 4.010 Progress: resolved 1209, reused 0, downloaded 101, added 101
+#17 5.012 Progress: resolved 1209, reused 0, downloaded 133, added 133
+#17 5.633 Update available! 11.28.2 → 12.11.2.
+#17 5.633 Changelog: https://pnpm.io/v/12.11.2
+#17 5.633 To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+#17 6.013 Progress: resolved 1209, reused 0, downloaded 149, added 149
+#17 7.013 Progress: resolved 1209, reused 0, downloaded 165, added 164
+#17 8.017 Progress: resolved 1209, reused 0, downloaded 182, added 183
+#17 9.019 Progress: resolved 1209, reused 0, downloaded 206, added 207
+#17 ...
+
+#18 [client client_base 7/9] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter client --frozen-lockfile --ignore-scripts
+#18 0.798 ? Verifying lockfile against supply-chain policies (1943 entries)...
+#18 0.837 Lockfile is up to date, resolution step is skipped
+#18 0.997 Progress: resolved 1, reused 0, downloaded 0, added 0
+#18 1.152 .                                        |    +1096 ++++++++++++++++++++++++++++
+#18 1.694 Packages are copied from the content-addressable store to the virtual store.
+#18 1.694   Content-addressable store is at: /root/.local/share/pnpm/store/v11
+#18 1.694   Virtual store is at:             node_modules/.pnpm
+#18 2.001 Progress: resolved 1096, reused 1, downloaded 22, added 22
+#18 3.003 Progress: resolved 1096, reused 1, downloaded 47, added 48
+#18 4.002 Progress: resolved 1096, reused 1, downloaded 77, added 78
+#18 4.294 Update available! 11.28.2 → 12.11.2.
+#18 4.294 Changelog: https://pnpm.io/v/12.11.2
+#18 4.294 To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+#18 5.003 Progress: resolved 1096, reused 1, downloaded 110, added 110
+#18 6.003 Progress: resolved 1096, reused 1, downloaded 121, added 122
+#18 7.005 Progress: resolved 1096, reused 1, downloaded 130, added 131
+#18 8.008 Progress: resolved 1096, reused 1, downloaded 136, added 137
+#18 9.009 Progress: resolved 1096, reused 1, downloaded 144, added 145
+#18 10.01 Progress: resolved 1096, reused 1, downloaded 170, added 171
+#18 ...
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 10.02 Progress: resolved 1209, reused 0, downloaded 243, added 244
+#17 11.02 Progress: resolved 1209, reused 0, downloaded 271, added 271
+#17 12.02 Progress: resolved 1209, reused 0, downloaded 309, added 304
+#17 13.03 Progress: resolved 1209, reused 0, downloaded 358, added 360
+#17 13.77 [WARN] Request took 10121ms: https://registry.npmjs.org/@graphql-codegen%2Ftyped-document-node
+#17 14.16 Progress: resolved 1209, reused 0, downloaded 413, added 415
+#17 14.73 [WARN] Request took 10999ms: https://registry.npmjs.org/@graphql-tools%2Fdelegate
+#17 15.16 Progress: resolved 1209, reused 0, downloaded 476, added 479
+#17 15.53 [WARN] Request took 11508ms: https://registry.npmjs.org/@graphql-tools%2Frelay-operation-optimizer
+#17 15.90 [WARN] Request took 11806ms: https://registry.npmjs.org/@graphql-tools%2Furl-loader
+#17 16.17 Progress: resolved 1209, reused 0, downloaded 545, added 519
+#17 16.72 [WARN] Request took 12565ms: https://registry.npmjs.org/@graphql-tools%2Fwrap
+#17 17.17 Progress: resolved 1209, reused 0, downloaded 613, added 615
+#17 18.18 Progress: resolved 1209, reused 0, downloaded 648, added 650
+#17 19.18 Progress: resolved 1209, reused 0, downloaded 742, added 745
+#17 ...
+
+#18 [client client_base 7/9] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter client --frozen-lockfile --ignore-scripts
+#18 11.01 Progress: resolved 1096, reused 1, downloaded 180, added 180
+#18 12.05 Progress: resolved 1096, reused 1, downloaded 193, added 193
+#18 13.06 Progress: resolved 1096, reused 1, downloaded 223, added 224
+#18 14.22 Progress: resolved 1096, reused 1, downloaded 254, added 243
+#18 14.54 [WARN] Request took 10946ms: https://registry.npmjs.org/@graphql-codegen%2Fclient-preset
+#18 14.73 [WARN] Request took 11001ms: https://registry.npmjs.org/@graphql-codegen%2Ftyped-document-node
+#18 15.26 Progress: resolved 1096, reused 1, downloaded 311, added 292
+#18 16.25 [WARN] Request took 12282ms: https://registry.npmjs.org/@graphql-tools%2Fdelegate
+#18 16.30 Progress: resolved 1096, reused 1, downloaded 365, added 342
+#18 16.80 [WARN] Request took 12620ms: https://registry.npmjs.org/@graphql-tools%2Furl-loader
+#18 17.14 [WARN] Request took 12815ms: https://registry.npmjs.org/@graphql-tools%2Fwrap
+#18 17.33 Progress: resolved 1096, reused 1, downloaded 411, added 401
+#18 18.33 Progress: resolved 1096, reused 1, downloaded 487, added 488
+#18 19.33 Progress: resolved 1096, reused 1, downloaded 518, added 519
+#18 ...
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 20.18 Progress: resolved 1209, reused 0, downloaded 810, added 812
+#17 21.26 Progress: resolved 1209, reused 0, downloaded 891, added 891
+#17 22.27 Progress: resolved 1209, reused 0, downloaded 965, added 967
+#17 23.28 Progress: resolved 1209, reused 0, downloaded 1049, added 1052
+#17 23.70 [WARN] Request took 20039ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-react-apollo
+#17 24.28 Progress: resolved 1209, reused 0, downloaded 1093, added 1096
+#17 24.75 [WARN] Request took 21189ms: https://registry.npmjs.org/@graphql-codegen%2Fschema-ast
+#17 25.29 Progress: resolved 1209, reused 0, downloaded 1177, added 1177
+#17 25.44 [WARN] Request took 21954ms: https://registry.npmjs.org/@graphql-codegen%2Fcore
+#17 25.88 [WARN] Request took 22503ms: https://registry.npmjs.org/@graphql-codegen%2Fadd
+#17 26.32 Progress: resolved 1209, reused 0, downloaded 1200, added 1203
+#17 27.31 Progress: resolved 1209, reused 0, downloaded 1202, added 1205
+#17 28.44 [WARN] Request took 24881ms: https://registry.npmjs.org/@graphql-codegen%2Fplugin-helpers
+#17 ...
+
+#18 [client client_base 7/9] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter client --frozen-lockfile --ignore-scripts
+#18 20.33 Progress: resolved 1096, reused 1, downloaded 583, added 582
+#18 21.33 Progress: resolved 1096, reused 1, downloaded 679, added 676
+#18 22.36 Progress: resolved 1096, reused 1, downloaded 742, added 736
+#18 23.38 Progress: resolved 1096, reused 1, downloaded 863, added 855
+#18 24.38 Progress: resolved 1096, reused 1, downloaded 924, added 924
+#18 24.77 [WARN] Request took 20952ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-react-apollo
+#18 25.12 [WARN] Request took 21737ms: https://registry.npmjs.org/@graphql-codegen%2Fadd
+#18 25.38 Progress: resolved 1096, reused 1, downloaded 950, added 951
+#18 25.74 [WARN] Request took 22014ms: https://registry.npmjs.org/@graphql-codegen%2Fschema-ast
+#18 26.11 [WARN] Request took 22457ms: https://registry.npmjs.org/@graphql-codegen%2Fcore
+#18 26.42 Progress: resolved 1096, reused 1, downloaded 1020, added 1021
+#18 27.21 [WARN] Request took 23512ms: https://registry.npmjs.org/@graphql-codegen%2Fplugin-helpers
+#18 27.42 Progress: resolved 1096, reused 1, downloaded 1086, added 1087
+#18 28.42 Progress: resolved 1096, reused 1, downloaded 1090, added 1091
+#18 29.03 [WARN] Request took 25551ms: https://registry.npmjs.org/@graphql-codegen%2Fcli
+#18 29.60 Progress: resolved 1096, reused 1, downloaded 1091, added 1091
+#18 ...
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 29.83 [WARN] Request took 26188ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-operations
+#17 30.47 [WARN] Request took 26798ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript
+#17 30.87 [WARN] Request took 27395ms: https://registry.npmjs.org/@graphql-codegen%2Fcli
+#17 31.69 Progress: resolved 1209, reused 0, downloaded 1203, added 1205
+#17 31.99 [WARN] Request took 28306ms: https://registry.npmjs.org/@graphql-codegen%2Fvisitor-plugin-common
+#17 32.32 [WARN] Request took 28652ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-resolvers
+#17 32.93 Progress: resolved 1209, reused 0, downloaded 1204, added 1206
+#17 33.97 [WARN] Request took 11734ms: https://registry.npmjs.org/@storybook%2Freact
+#17 34.01 Progress: resolved 1209, reused 0, downloaded 1205, added 1208
+#17 36.03 [WARN] Request took 10657ms: https://registry.npmjs.org/@typescript-eslint%2Fparser
+#17 36.47 [WARN] Request took 10974ms: https://registry.npmjs.org/@typescript-eslint%2Ftypescript-estree
+#17 37.09 [WARN] Request took 11743ms: https://registry.npmjs.org/@typescript-eslint%2Feslint-plugin
+#17 37.80 Progress: resolved 1209, reused 0, downloaded 1206, added 1208
+#17 37.83 Progress: resolved 1209, reused 0, downloaded 1206, added 1209, done
+#17 ...
+
+#18 [client client_base 7/9] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter client --frozen-lockfile --ignore-scripts
+#18 30.36 [WARN] Request took 26502ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript
+#18 30.61 Progress: resolved 1096, reused 1, downloaded 1091, added 1092
+#18 30.75 [WARN] Request took 27000ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-operations
+#18 31.08 [WARN] Request took 27239ms: https://registry.npmjs.org/@graphql-codegen%2Ftypescript-resolvers
+#18 31.76 [WARN] Request took 27897ms: https://registry.npmjs.org/@graphql-codegen%2Fvisitor-plugin-common
+#18 33.53 [WARN] Request took 10554ms: https://registry.npmjs.org/@storybook%2Freact
+#18 33.72 Progress: resolved 1096, reused 1, downloaded 1092, added 1092
+#18 34.73 Progress: resolved 1096, reused 1, downloaded 1092, added 1093
+#18 37.28 [WARN] Request took 10736ms: https://registry.npmjs.org/@typescript-eslint%2Fparser
+#18 37.40 [WARN] Request took 10864ms: https://registry.npmjs.org/@typescript-eslint%2Feslint-plugin
+#18 37.70 [WARN] Request took 11082ms: https://registry.npmjs.org/@typescript-eslint%2Ftypescript-estree
+#18 39.49 Progress: resolved 1096, reused 1, downloaded 1093, added 1093
+#18 40.51 Progress: resolved 1096, reused 1, downloaded 1093, added 1094
+#18 42.71 Progress: resolved 1096, reused 1, downloaded 1094, added 1094
+#18 44.43 ✓ Lockfile passes supply-chain policies (1943 entries in 43.6s)
+#18 44.43 Progress: resolved 1096, reused 1, downloaded 1095, added 1095
+#18 44.71 Progress: resolved 1096, reused 1, downloaded 1095, added 1096, done
+#18 ...
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 44.79 [WARN] Request took 11295ms: https://registry.npmjs.org/playwright-core
+#17 44.88 ✓ Lockfile passes supply-chain policies (1943 entries in 44s)
+#17 44.98 Done in 44.7s using pnpm v11.28.2
+#17 ...
+
+#18 [client client_base 7/9] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter client --frozen-lockfile --ignore-scripts
+#18 45.42 Done in 45.2s using pnpm v11.28.2
+#18 DONE 48.4s
+
+#19 [client client_base 8/9] COPY client/ ./client/
+#19 DONE 0.9s
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 ...
+
+#20 [client client_base 9/9] WORKDIR /app/client
+#20 DONE 0.0s
+
+#21 [client] exporting to image
+#21 exporting layers
+#21 ...
+
+#17 [backend server_base 6/8] RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --filter server --frozen-lockfile --ignore-scripts &&     pnpm rebuild --filter server
+#17 DONE 50.0s
+
+#21 [client] exporting to image
+#21 ...
+
+#22 [backend server_base 7/8] COPY [server, ./server/]
+#22 DONE 0.7s
+
+#23 [backend server_base 8/8] WORKDIR /app/server
+#23 DONE 0.0s
+
+#24 [backend] exporting to image
+#24 exporting layers 22.0s done
+#24 exporting manifest sha256:b5bfb4637b8cbe5d49e59babcc9b6238a945f7c803b181ed2f14db69a048aafb 0.0s done
+#24 exporting config sha256:5ebc183592edb3865646a42a2a5668661b704dcbbd56135a8605e26d3b625e01 done
+#24 exporting attestation manifest sha256:5cbb4310ae9426c9c8314ff0d45be8a1a2bb374d6f38dc19128e7fa3a6f4f459 0.0s done
+#24 exporting manifest list sha256:dd136392f900ea41416ff0d383a10496918149da8315d478df22657406aefe80 done
+#24 naming to docker.io/library/coop-backend:latest done
+#24 unpacking to docker.io/library/coop-backend:latest
+#24 ...
+
+#21 [client] exporting to image
+#21 exporting layers 26.4s done
+#21 exporting manifest sha256:d97029129218adf43cd36f50e18cce4a1a5244d6a546496993f2c62419508e07 done
+#21 exporting config sha256:7f11b25fa9c7d5a936fa57b189dba9783b253cdf7ad185404aaa393d4c377724 done
+#21 exporting attestation manifest sha256:667c852f9233d5635bfabdab6b8168bd3ba3e065923a8851d0c53c4944d1a8cc 0.0s done
+#21 exporting manifest list sha256:48bf14e74ee86c9dc09d458d6d361fe57eb3aba179462c0486bf4d7892e1ba70 done
+#21 naming to docker.io/library/coop-client:latest done
+#21 unpacking to docker.io/library/coop-client:latest
+#21 ...
+
+#24 [backend] exporting to image
+#24 unpacking to docker.io/library/coop-backend:latest 9.4s done
+#24 DONE 31.5s
+
+#21 [client] exporting to image
+#21 ...
+
+#25 [backend] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#21 [client] exporting to image
+#21 unpacking to docker.io/library/coop-client:latest 10.3s done
+#21 DONE 36.9s
+
+#26 [client] resolving provenance for metadata file
+#26 DONE 0.0s
+ Image coop-backend Built 
+ Image coop-client Built 
+ Network coop_default Creating 
+ Network coop_default Created 
+ Volume coop_clickhouse_data Creating 
+ Volume coop_clickhouse_data Created 
+ Volume coop_scylla_data Creating 
+ Volume coop_scylla_data Created 
+ Volume coop_pg_data Creating 
+ Volume coop_pg_data Created 
+ Volume coop_redis_data Creating 
+ Volume coop_redis_data Created 
+ Container coop-jaeger-1 Creating 
+ Container coop-postgres-1 Creating 
+ Container coop-redis-1 Creating 
+ Container coop-client-1 Creating 
+ Container coop-backend-1 Creating 
+ Container coop-scylla-1 Creating 
+ Container coop-clickhouse-1 Creating 
+ Container coop-backend-1 Created 
+ Container coop-clickhouse-1 Created 
+ Container coop-client-1 Created 
+ Container coop-scylla-1 Created 
+ Container coop-redis-1 Created 
+ Container coop-jaeger-1 Created 
+ Container coop-otel-collector-1 Creating 
+ Container coop-postgres-1 Created 
+ Container coop-migrations-1 Creating 
+ Container coop-hma-1 Creating 
+ Container coop-drop_dbs-1 Creating 
+ Container coop-otel-collector-1 Created 
+ Container coop-hma-1 Created 
+ Container coop-drop_dbs-1 Created 
+ Container coop-migrations-1 Created 
+ Container coop-test-1 Creating 
+ Container coop-test-1 Created 
+ Container coop-client-1 Starting 
+ Container coop-backend-1 Starting 
+ Container coop-scylla-1 Starting 
+ Container coop-postgres-1 Starting 
+ Container coop-jaeger-1 Starting 
+ Container coop-redis-1 Starting 
+ Container coop-clickhouse-1 Starting 
+ Container coop-scylla-1 Started 
+ Container coop-clickhouse-1 Started 
+ Container coop-redis-1 Started 
+ Container coop-backend-1 Started 
+ Container coop-postgres-1 Started 
+ Container coop-hma-1 Starting 
+ Container coop-drop_dbs-1 Starting 
+ Container coop-scylla-1 Waiting 
+ Container coop-clickhouse-1 Waiting 
+ Container coop-postgres-1 Waiting 
+ Container coop-client-1 Started 
+ Container coop-jaeger-1 Started 
+ Container coop-otel-collector-1 Starting 
+ Container coop-drop_dbs-1 Started 
+ Container coop-otel-collector-1 Started 
+ Container coop-hma-1 Started 
+ Container coop-postgres-1 Healthy 
+ Container coop-clickhouse-1 Healthy 
+ Container coop-scylla-1 Healthy 
+ Container coop-migrations-1 Starting 
+ Container coop-migrations-1 Started 
+ Container coop-redis-1 Waiting 
+ Container coop-migrations-1 Waiting 
+ Container coop-redis-1 Healthy 
+ Container coop-migrations-1 Error service "migrations" didn't complete successfully: exit 1
+service "migrations" didn't complete successfully: exit 1

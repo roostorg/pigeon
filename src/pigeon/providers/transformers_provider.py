@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import warnings
 from typing import Any, Optional
 
 import httpx
@@ -68,17 +69,22 @@ def _to_processor_messages(messages: list[dict]) -> list[dict]:
 
 
 async def _fetch_image(
-    url: str, transport: Optional[httpx.AsyncBaseTransport] = None
+    url: str,
+    transport: Optional[httpx.AsyncBaseTransport] = None,
+    max_bytes: Optional[int] = None,
 ) -> Any:
     """Download and decode an image for the multimodal path.
 
     The URL was validated by validate_media_url(); redirects are not followed
     so a redirect cannot route the fetch to a host that validation rejected.
-    The body is streamed and aborted at _MEDIA_MAX_BYTES. All fetch/decode
-    failures raise ValueError, which /v1/classify maps to a 422.
+    The body is streamed and aborted at max_bytes (defaulting to the module cap).
+    Decoding is also bounded by a pixel budget so a small compressed payload
+    cannot expand into an oversized bitmap. All fetch/decode failures raise
+    ValueError, which /v1/classify maps to a 422.
     """
     from PIL import Image, UnidentifiedImageError
 
+    cap = max_bytes if max_bytes is not None else _MEDIA_MAX_BYTES
     buf = io.BytesIO()
     try:
         async with httpx.AsyncClient(
@@ -94,27 +100,38 @@ async def _fetch_image(
                 if content_type and not content_type.startswith("image/"):
                     raise ValueError(f"media URL returned '{content_type}', not an image")
                 declared = resp.headers.get("content-length", "")
-                if declared.isdigit() and int(declared) > _MEDIA_MAX_BYTES:
-                    raise ValueError(f"image exceeds {_MEDIA_MAX_BYTES} bytes")
+                if declared.isdigit() and int(declared) > cap:
+                    raise ValueError(f"image exceeds {cap} bytes")
                 received = 0
                 async for chunk in resp.aiter_bytes():
                     received += len(chunk)
-                    if received > _MEDIA_MAX_BYTES:
-                        raise ValueError(f"image exceeds {_MEDIA_MAX_BYTES} bytes")
+                    if received > cap:
+                        raise ValueError(f"image exceeds {cap} bytes")
                     buf.write(chunk)
     except httpx.HTTPError as exc:
         raise ValueError(f"could not fetch image: {exc.__class__.__name__}") from exc
     buf.seek(0)
     try:
-        return Image.open(buf).convert("RGB")
-    except (UnidentifiedImageError, Image.DecompressionBombError) as exc:
+        # The byte cap bounds compressed size, not decoded pixels; promote Pillow's
+        # decompression-bomb warning to an error so a small payload cannot expand
+        # into an oversized bitmap. OSError covers truncated/corrupt decodes.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            return Image.open(buf).convert("RGB")
+    except (
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+        OSError,
+    ) as exc:
         raise ValueError("media is not a decodable image") from exc
 
 
 class TransformersProvider:
-    def __init__(self) -> None:
+    def __init__(self, media_max_bytes: int = _MEDIA_MAX_BYTES) -> None:
         # model id -> (processor, tokenizer, model, device, yes_ids, no_ids)
         self._loaded: dict[str, tuple] = {}
+        self._media_max_bytes = media_max_bytes
 
     def _load(self, model_id: str) -> tuple:
         cached = self._loaded.get(model_id)
@@ -156,7 +173,7 @@ class TransformersProvider:
         if image_url is not None:
             # Multimodal path: feed the image through the Pixtral encoder alongside the
             # <Instruct>/<Query> text, same single-forward-pass yes/no scoring as text.
-            image = await _fetch_image(image_url)
+            image = await _fetch_image(image_url, max_bytes=self._media_max_bytes)
             prompt = processor.apply_chat_template(
                 _to_processor_messages(messages), add_generation_prompt=True
             )
