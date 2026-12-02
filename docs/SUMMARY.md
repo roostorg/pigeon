@@ -9,6 +9,7 @@
   - [Running Pigeon](guide/running.md)
   - [Docker](guide/docker.md)
   - [Providers](guide/providers.md)
+  - [Hosting a Model](guide/hosting.md)
   - [Inference](guide/inference.md)
   - [Model Specs](guide/model-specs.md)
   - [Authentication & Organizations](guide/authentication.md)

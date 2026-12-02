@@ -6,6 +6,7 @@ This guide introduces Pigeon, shows how to run it, and explains how to make an o
 - [Running Pigeon](running.md): the quickstart, environment variables, and a first request
 - [Docker](docker.md): the containerized setup
 - [Providers](providers.md): the swappable inference backends (`mock`, `live`, `local`)
+- [Hosting a Model](hosting.md): make an open-weight model callable through Pigeon, end to end
 - [Inference](inference.md): how a classify request becomes a normalized score
 - [Model Specs](model-specs.md): the YAML recipe that describes a model
 - [Authentication & Organizations](authentication.md): bearer tokens, orgs, and the master token

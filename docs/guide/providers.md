@@ -2,7 +2,7 @@
 
 A Pigeon **provider** is the inference backend seam, selected by `PIGEON_PROVIDER`. All three providers run the same model specs and the same [`/v1/classify`](../api/classify.md) contract, so you can develop against `mock` and switch to real inference without touching your rules or signals.
 
-> **"Provider" here is Pigeon's term, not the industry one.** In the industry, an *inference provider* is a service that hosts models and serves them over an API (Parasail, or a managed endpoint). In Pigeon, a *provider* is the internal seam that reaches inference wherever it runs. The `live` provider is how Pigeon talks to an external inference provider or a server you run yourself; it is not itself a hosting service.
+> **"Provider" here is Pigeon's term, not the industry one.** In the industry, an *inference provider* is a service that hosts models and serves them over an API. In Pigeon, a *provider* is the internal seam that reaches inference wherever it runs. The `live` provider is how Pigeon talks to an external inference provider or a server you run yourself; it is not itself a hosting service.
 
 | `PIGEON_PROVIDER` | Backend | Use for |
 | --- | --- | --- |
