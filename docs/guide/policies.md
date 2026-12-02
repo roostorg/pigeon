@@ -1,6 +1,8 @@
 # Policies
 
-A **policy** is a short natural-language description of what to flag. A policy-following (BYOP) base judges content against whatever policy you give it, so one hosted model can enforce many rules without a separate fine-tuned model for each. A fixed-label classifier does not take a policy; its categories are baked into the model.
+In trust and safety, a **policy** is "the set of rules and guidelines that a platform uses to govern the conduct of its users" ([TSPA, Policy Development](https://www.tspa.org/curriculum/ts-fundamentals/policy/policy-development/)). Platforms usually express this in two forms: user-facing community standards, and internal enforcement guidelines that tell a reviewer how to apply a rule to a specific piece of content.
+
+A policy in Pigeon is that enforcement form made executable: a short natural-language rule a policy-following (BYOP) base judges content against. The same base judges whatever policy you give it, so one hosted model can enforce many rules without a separate fine-tuned model for each. A fixed-label classifier does not take a policy; its categories are baked into the model.
 
 ## RMC policy packs
 
@@ -21,4 +23,6 @@ See [Concepts](concepts.md#model-kinds) for how these two paths map to model kin
 
 ## Writing a policy
 
-A good policy is specific about what crosses the line and what does not. Keep it to the behavior you want flagged; a long policy with many examples can lead some models to match the examples rather than the intent. Because models differ, expect to adjust wording per model rather than reuse one phrasing everywhere, and confirm the result against a small labeled sample.
+Writing a policy means balancing tensions that trust and safety practitioners know well ([TSPA, Policy Development](https://www.tspa.org/curriculum/ts-fundamentals/policy/policy-development/)): specificity against brevity, and false positives (removing legitimate content) against false negatives (missing real abuse). A policy also has to be feasible to apply; as TSPA puts it, "if a policy cannot be feasibly implemented, it will have no real impact."
+
+For a model-applied policy those tensions are concrete. Be specific about what crosses the line and what does not, but keep the policy to the behavior you want flagged: a long policy with many examples can lead some models to match the examples rather than the intent. Because models differ, expect to adjust wording per model rather than reuse one phrasing everywhere, and confirm the result against a small labeled sample. And treat it as ongoing rather than one-time; revisit the wording and thresholds as user behavior and products change.
