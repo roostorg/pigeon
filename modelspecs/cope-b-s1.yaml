@@ -22,3 +22,4 @@ parser:
   type: verdict
 labels: [verdict]
 languages_validated: [en]
+model_card_url: https://huggingface.co/zentropi-ai/cope-b-s1

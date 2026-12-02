@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Optional
 
 from .modelspecs import ModelSpec
@@ -34,22 +35,33 @@ def _merge_thread_context(
     return f"{thread}\n{text}"
 
 
+_PLACEHOLDER = re.compile(r"\{\{(content|policy)\}\}")
+
+
+def _fill_template(template: str, *, text: str, policy: str) -> str:
+    """Substitute {{content}} and {{policy}} in a single left-to-right pass.
+
+    Chained str.replace() would re-scan already-substituted text, letting
+    user-supplied content containing the literal "{{policy}}" expand the policy
+    inside it. A single re.sub pass replaces each placeholder exactly once and
+    never rescans the inserted values.
+    """
+    values = {"content": text, "policy": policy}
+    return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template)
+
+
 def build_prompt(
     mf: ModelSpec,
     text: Optional[str],
     policy: Optional[str],
     media_url: Optional[str] = None,
 ) -> list[dict]:
-    user = mf.prompt.user.replace("{{content}}", text or "").replace(
-        "{{policy}}", policy or ""
-    )
+    user = _fill_template(mf.prompt.user, text=text or "", policy=policy or "")
     messages: list[dict] = []
     if mf.prompt.system:
         # Some models carry the policy in the system message (gpt-oss-safeguard),
         # so the system template takes the same placeholders as the user template.
-        system = mf.prompt.system.replace("{{content}}", text or "").replace(
-            "{{policy}}", policy or ""
-        )
+        system = _fill_template(mf.prompt.system, text=text or "", policy=policy or "")
         messages.append({"role": "system", "content": system})
     if media_url is not None:
         # Multimodal: the Document being judged is the image. Carry it as an

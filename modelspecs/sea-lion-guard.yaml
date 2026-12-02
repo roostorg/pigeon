@@ -21,3 +21,4 @@ parser:
   type: logprob_yesno
 labels: [verdict]
 languages_validated: [en, id, ms, th, vi, tl, my, km, lo, zh, ta]
+model_card_url: https://huggingface.co/aisingapore/Gemma-SEA-LION-Guard-v2-31B

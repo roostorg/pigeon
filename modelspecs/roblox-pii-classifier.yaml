@@ -17,3 +17,4 @@ parser:
   type: classifier
 labels: [privacy_asking_for_pii, privacy_giving_pii, directing_users_off_platform]
 languages_validated: [multilingual]
+model_card_url: https://huggingface.co/Roblox/roblox-pii-classifier-v2

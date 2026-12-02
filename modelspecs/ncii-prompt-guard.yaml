@@ -17,3 +17,4 @@ parser:
   type: classifier
 # Labels come from the served model's class map; leave unset to pass them through.
 languages_validated: [en]
+model_card_url: https://huggingface.co/hfmlsoc/ncii-prompt-guard-3c

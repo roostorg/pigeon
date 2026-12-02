@@ -18,3 +18,4 @@ parser:
   type: classifier
 labels: [unsafe]
 languages_validated: [en, fr]
+model_card_url: https://huggingface.co/mila-ai4h/Mila-Suicide-Prevention-Output-Guardrail
