@@ -1,0 +1,8 @@
+$ cd server && pnpm start
+$ tsc-watch --onSuccess "node --trace-warnings --env-file-if-exists=.env ./transpiled/bin/www.js"
+[2J[3J[H8:59:50 PM - Starting compilation in watch mode...
+
+
+8:59:55 PM -[32m Found 0 errors. Watching for file changes.[39m
+{"message":"Integrations: config=/Users/julietshen/ROOST/coop/server/integrations.config.json, loaded=5 (GOOGLE_CONTENT_SAFETY_API, OPEN_AI, ZENTROPI, COOP_INTEGRATION_EXAMPLE, PIGEON)"}
+{"message":"Server is running at http://localhost:8080"}

@@ -1,0 +1,72 @@
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @typescript-eslint/utils@7.18.0
+npm warn Found: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   dev eslint@"^9.39.4" from the root project
+npm warn   16 more (@eslint-community/eslint-utils, @eslint/compat, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^8.56.0" from @typescript-eslint/utils@7.18.0
+npm warn node_modules/eslint-plugin-switch-statement/node_modules/@typescript-eslint/utils
+npm warn   @typescript-eslint/utils@"^7.4.0" from eslint-plugin-switch-statement@0.0.12
+npm warn   node_modules/eslint-plugin-switch-statement
+npm warn
+npm warn Conflicting peer dependency: eslint@8.57.1
+npm warn node_modules/eslint
+npm warn   peer eslint@"^8.56.0" from @typescript-eslint/utils@7.18.0
+npm warn   node_modules/eslint-plugin-switch-statement/node_modules/@typescript-eslint/utils
+npm warn     @typescript-eslint/utils@"^7.4.0" from eslint-plugin-switch-statement@0.0.12
+npm warn     node_modules/eslint-plugin-switch-statement
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'pipeline-segment@0.0.6',
+npm warn EBADENGINE   required: { node: '12.x', npm: '6.x' },
+npm warn EBADENGINE   current: { node: 'v24.13.1', npm: '11.8.0' }
+npm warn EBADENGINE }
+
+up to date, audited 1247 packages in 15s
+
+459 packages are looking for funding
+  run `npm fund` for details
+
+57 vulnerabilities (6 moderate, 49 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+up to date, audited 979 packages in 29s
+
+281 packages are looking for funding
+  run `npm fund` for details
+
+54 vulnerabilities (39 moderate, 15 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+up to date, audited 130 packages in 1s
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.

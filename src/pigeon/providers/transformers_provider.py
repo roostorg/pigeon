@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import io
+import warnings
 from typing import Any, Optional
 
+import httpx
+
 from ..modelspecs import ModelSpec
+
+_MEDIA_MAX_BYTES = 10_000_000
+_MEDIA_TIMEOUT_S = 30.0
 
 """In-process provider: loads a policy-adaptive classifier (Shieldstral) locally via
 transformers on MPS/CUDA/CPU and scores in a single forward pass. Mirrors the reference
@@ -27,10 +34,104 @@ def _single_token_yesno_ids(tok) -> tuple[list[int], list[int]]:
     return sorted(ids["yes"]), sorted(ids["no"])
 
 
+def _extract_image_url(messages: list[dict]) -> Optional[str]:
+    """Return the first image_url carried in an OpenAI-style content-part message, if any."""
+    for message in messages:
+        content = message.get("content")
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type") == "image_url":
+                url = (part.get("image_url") or {}).get("url")
+                if url:
+                    return url
+    return None
+
+
+def _to_processor_messages(messages: list[dict]) -> list[dict]:
+    """Normalize messages to the content-part form AutoProcessor expects: str content
+    becomes a single text part, and image_url parts become bare {"type": "image"} markers
+    (the actual image is passed to the processor via `images=[...]`)."""
+    out: list[dict] = []
+    for message in messages:
+        content = message["content"]
+        if isinstance(content, str):
+            parts: list[dict] = [{"type": "text", "text": content}]
+        else:
+            parts = []
+            for part in content:
+                if part.get("type") == "image_url":
+                    parts.append({"type": "image"})
+                else:
+                    parts.append({"type": "text", "text": part.get("text", "")})
+        out.append({"role": message["role"], "content": parts})
+    return out
+
+
+async def _fetch_image(
+    url: str,
+    transport: Optional[httpx.AsyncBaseTransport] = None,
+    max_bytes: Optional[int] = None,
+) -> Any:
+    """Download and decode an image for the multimodal path.
+
+    The URL was validated by validate_media_url(); redirects are not followed
+    so a redirect cannot route the fetch to a host that validation rejected.
+    The body is streamed and aborted at max_bytes (defaulting to the module cap).
+    Decoding is also bounded by a pixel budget so a small compressed payload
+    cannot expand into an oversized bitmap. All fetch/decode failures raise
+    ValueError, which /v1/classify maps to a 422.
+    """
+    from PIL import Image, UnidentifiedImageError
+
+    cap = max_bytes if max_bytes is not None else _MEDIA_MAX_BYTES
+    buf = io.BytesIO()
+    try:
+        async with httpx.AsyncClient(
+            timeout=_MEDIA_TIMEOUT_S, follow_redirects=False, transport=transport
+        ) as client:
+            async with client.stream("GET", url) as resp:
+                if resp.is_redirect:
+                    raise ValueError("image URL redirected; redirects are not followed")
+                resp.raise_for_status()
+                content_type = (
+                    resp.headers.get("content-type", "").split(";")[0].strip().lower()
+                )
+                if content_type and not content_type.startswith("image/"):
+                    raise ValueError(f"media URL returned '{content_type}', not an image")
+                declared = resp.headers.get("content-length", "")
+                if declared.isdigit() and int(declared) > cap:
+                    raise ValueError(f"image exceeds {cap} bytes")
+                received = 0
+                async for chunk in resp.aiter_bytes():
+                    received += len(chunk)
+                    if received > cap:
+                        raise ValueError(f"image exceeds {cap} bytes")
+                    buf.write(chunk)
+    except httpx.HTTPError as exc:
+        raise ValueError(f"could not fetch image: {exc.__class__.__name__}") from exc
+    buf.seek(0)
+    try:
+        # The byte cap bounds compressed size, not decoded pixels; promote Pillow's
+        # decompression-bomb warning to an error so a small payload cannot expand
+        # into an oversized bitmap. OSError covers truncated/corrupt decodes.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            return Image.open(buf).convert("RGB")
+    except (
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+        OSError,
+    ) as exc:
+        raise ValueError("media is not a decodable image") from exc
+
+
 class TransformersProvider:
-    def __init__(self) -> None:
-        # model id -> (tokenizer, model, device, yes_ids, no_ids)
+    def __init__(self, media_max_bytes: int = _MEDIA_MAX_BYTES) -> None:
+        # model id -> (processor, tokenizer, model, device, yes_ids, no_ids)
         self._loaded: dict[str, tuple] = {}
+        self._media_max_bytes = media_max_bytes
 
     def _load(self, model_id: str) -> tuple:
         cached = self._loaded.get(model_id)
@@ -38,7 +139,7 @@ class TransformersProvider:
             return cached
 
         import torch
-        from transformers import AutoModelForImageTextToText, AutoTokenizer
+        from transformers import AutoModelForImageTextToText, AutoProcessor
 
         if torch.backends.mps.is_available():
             device = "mps"
@@ -47,14 +148,17 @@ class TransformersProvider:
         else:
             device = "cpu"
 
-        tokenizer = AutoTokenizer.from_pretrained(model_id)
+        # AutoProcessor bundles the tokenizer plus the Pixtral image processor, so the same
+        # cached entry serves both the text and the image path.
+        processor = AutoProcessor.from_pretrained(model_id)
+        tokenizer = processor.tokenizer
         model = (
             AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16)
             .to(device)
             .eval()
         )
         yes_ids, no_ids = _single_token_yesno_ids(tokenizer)
-        entry = (tokenizer, model, device, yes_ids, no_ids)
+        entry = (processor, tokenizer, model, device, yes_ids, no_ids)
         self._loaded[model_id] = entry
         return entry
 
@@ -63,13 +167,27 @@ class TransformersProvider:
     ) -> list[tuple[str, float]]:
         import torch
 
-        tokenizer, model, device, yes_ids, no_ids = self._load(mf.model.id)
-        enc = tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True, return_tensors="pt"
-        )
-        input_ids = (enc["input_ids"] if not torch.is_tensor(enc) else enc).to(device)
-        with torch.inference_mode():
-            logits = model(input_ids=input_ids).logits[0, -1].float()
+        processor, tokenizer, model, device, yes_ids, no_ids = self._load(mf.model.id)
+
+        image_url = _extract_image_url(messages)
+        if image_url is not None:
+            # Multimodal path: feed the image through the Pixtral encoder alongside the
+            # <Instruct>/<Query> text, same single-forward-pass yes/no scoring as text.
+            image = await _fetch_image(image_url, max_bytes=self._media_max_bytes)
+            prompt = processor.apply_chat_template(
+                _to_processor_messages(messages), add_generation_prompt=True
+            )
+            inputs = processor(text=prompt, images=[image], return_tensors="pt").to(device)
+            with torch.inference_mode():
+                logits = model(**inputs).logits[0, -1].float()
+        else:
+            enc = tokenizer.apply_chat_template(
+                messages, add_generation_prompt=True, return_tensors="pt"
+            )
+            input_ids = (enc["input_ids"] if not torch.is_tensor(enc) else enc).to(device)
+            with torch.inference_mode():
+                logits = model(input_ids=input_ids).logits[0, -1].float()
+
         z_yes = max(logits[j].item() for j in yes_ids)
         z_no = max(logits[j].item() for j in no_ids)
         # score_from_yesno_logprobs applies softmax over these two values.

@@ -1,0 +1,8 @@
+$ cd client && pnpm start
+$ vite --port 3000
+1:50:28 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v7.3.6  ready in 1120 ms
+
+  ➜  Local:   http://localhost:3000/
+  ➜  Network: use --host to expose

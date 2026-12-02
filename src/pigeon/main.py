@@ -22,7 +22,7 @@ def _make_provider(settings: Settings) -> ProviderClient:
     if settings.provider == "local":
         from .providers.transformers_provider import TransformersProvider
 
-        return TransformersProvider()
+        return TransformersProvider(media_max_bytes=settings.media_max_bytes)
     return MockProvider()
 
 

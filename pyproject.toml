@@ -16,7 +16,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+# Pillow is in dev (not just `local`) so the image-fetch hardening tests run in the
+# normal suite rather than being skipped when the heavy `local` extra is absent.
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pillow>=10"]
 # In-process local inference (Shieldstral and other transformers models on MPS/CUDA/CPU).
 local = ["torch>=2.2", "transformers>=5.0", "torchvision>=0.17", "accelerate>=1.15"]
 

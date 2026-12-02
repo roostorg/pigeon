@@ -1,0 +1,211 @@
+
+> coop@0.0.0 db:create
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts create --env staging --db api-server-pg
+
+
+up to date, audited 130 packages in 467ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17435) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17435) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[postgres] failed to lower client_min_messages: Error: Connection terminated
+Executing (default): SELECT 1 FROM pg_database WHERE datname = 'postgres'
+
+> coop@0.0.0 db:create
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts create --env staging --db scylla
+
+
+up to date, audited 130 packages in 601ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17461) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17461) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> coop@0.0.0 db:create
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts create --env staging --db clickhouse
+
+
+up to date, audited 130 packages in 360ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17486) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17486) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> coop@0.0.0 db:update
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts apply --env staging --db api-server-pg
+
+
+up to date, audited 130 packages in 578ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17521) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17521) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[postgres] failed to lower client_min_messages: Error: Connection terminated
+Executing (default): SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'SequelizeMeta'
+Executing (default): SELECT i.relname AS name, ix.indisprimary AS primary, ix.indisunique AS unique, ix.indkey AS indkey, array_agg(a.attnum) as column_indexes, array_agg(a.attname) AS column_names, pg_get_indexdef(ix.indexrelid) AS definition FROM pg_class t, pg_class i, pg_index ix, pg_attribute a, pg_namespace s WHERE t.oid = ix.indrelid AND i.oid = ix.indexrelid AND a.attrelid = t.oid AND t.relkind = 'r' and t.relname = 'SequelizeMeta' AND s.oid = t.relnamespace AND s.nspname = 'public' GROUP BY i.relname, ix.indexrelid, ix.indisprimary, ix.indisunique, ix.indkey ORDER BY i.relname;
+Executing (default): SELECT "name", "createdAt", "updatedAt" FROM "public"."SequelizeMeta" AS "SequelizeMeta" ORDER BY "SequelizeMeta"."name" ASC;
+
+> coop@0.0.0 db:update
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts apply --env staging --db scylla
+
+
+up to date, audited 130 packages in 506ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17578) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17578) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> coop@0.0.0 db:update
+> cd db && npm i && NODE_OPTIONS="--loader ts-node/esm" node --env-file-if-exists=.env src/index.ts apply --env staging --db clickhouse
+
+
+up to date, audited 130 packages in 552ms
+
+27 packages are looking for funding
+  run `npm fund` for details
+
+9 vulnerabilities (6 moderate, 3 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+(node:17602) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17602) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+> coop@0.0.0 create-org
+> cd server && npm run create-org -- --name Scratch --email admin@scratch.mit.edu --website https://scratch.mit.edu --firstName Scratch --lastName Admin --password scratch-poc-pw1
+
+
+> server@1.0.0 create-org
+> node --env-file-if-exists=.env --loader ts-node/esm bin/create-org-and-user.ts --name Scratch --email admin@scratch.mit.edu --website https://scratch.mit.edu --firstName Scratch --lastName Admin --password scratch-poc-pw1
+
+(node:17658) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("ts-node/esm", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17658) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+✅ Organization and admin user created successfully!
+
+════════════════════════════════════════════════════════════
+Organization Details:
+════════════════════════════════════════════════════════════
+Organization ID:   3c9801df076
+Organization Name: Scratch
+Organization Email: admin@scratch.mit.edu
+Website URL:       https://scratch.mit.edu
+
+════════════════════════════════════════════════════════════
+Admin User Details:
+════════════════════════════════════════════════════════════
+User ID:           c9801df0767
+Name:              Scratch Admin
+Email:             admin@scratch.mit.edu
+Role:              ADMIN
+
+════════════════════════════════════════════════════════════
+🔑 API KEY (STORE THIS SECURELY!)
+════════════════════════════════════════════════════════════
+
+New API key generated successfully! Please copy and store it securely.
+
+API Key: 7ef9ed831b90b94281574b1b602b15b8cd8081315c93016f75b5c1de77569e59
+
+⚠️  This API key will not be shown again. Save it now!
+════════════════════════════════════════════════════════════
+

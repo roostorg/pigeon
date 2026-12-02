@@ -1,0 +1,4 @@
+Fetching 19 files:   0%|          | 0/19 [00:00<?, ?it/s]Fetching 19 files:  95%|█████████▍| 18/19 [00:10<00:00,  1.80it/s]Fetching 19 files: 100%|██████████| 19/19 [01:48<00:00,  5.71s/it]Fetching 19 files: 100%|██████████| 19/19 [01:48<00:00,  5.71s/it]
+SNAPSHOT_PATH: /Users/julietshen/.cache/huggingface/hub/models--musubilabs--policylm-1.7b/snapshots/4e5a98c579e6ab28c45af42e7d69a84da38f9b12
+FILES: ['./.gitattributes', './LICENSE', './README.md', './config.json', './distribution_manifest.json', './model.safetensors', './threshold_manifest.json', 'tokenizer/added_tokens.json', 'tokenizer/merges.txt', 'tokenizer/special_tokens_map.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'tokenizer/vocab.json', 'inference/policylm_infer.py', 'inference/quickstart.py', 'inference/requirements.txt', 'inference/bidirlm/config.json', 'inference/bidirlm/configuration_bidirlm.py', 'inference/bidirlm/modeling_bidirlm.py']
+DONE
