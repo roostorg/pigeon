@@ -1,10 +1,10 @@
 # Policies
 
-In trust and safety, a **policy** is "the set of rules and guidelines that a platform uses to govern the conduct of its users" ([TSPA, Policy Development](https://www.tspa.org/curriculum/ts-fundamentals/policy/policy-development/)). Platforms usually express this in two forms: user-facing community standards, and internal enforcement guidelines that tell a reviewer how to apply a rule to a specific piece of content.
+In trust and safety, a **policy** is "the set of rules and guidelines that a platform uses to govern the conduct of its users" ([TSPA, Policy Development](https://www.tspa.org/curriculum/ts-fundamentals/policy/policy-development/)). Platforms usually write this two ways: user-facing community standards, and internal enforcement guidelines that tell a reviewer how to apply a rule to a specific piece of content.
 
-Those forms are written for people. As trust and safety evolves and AI takes on more of the safety stack, a policy written for people can be translated into one for machines: the same rule, phrased so a model applies it automatically. Keeping the two aligned is what lets automated enforcement match the standard people wrote down.
+Both are written for people. As trust and safety evolves and AI takes on more of the safety stack, a policy written for people can be translated into one for machines: the same rule, phrased so a model applies it automatically. Keeping the two aligned is what lets automated enforcement match the standard people wrote down.
 
-A policy in Pigeon is that machine-facing form made executable: a short natural-language rule a policy-following (BYOP) base judges content against. The same base judges whatever policy you give it, so one hosted model can enforce many rules without a separate fine-tuned model for each. A fixed-label classifier does not take a policy; its categories are baked into the model.
+A policy in Pigeon is that machine-facing version made executable: a short natural-language rule a policy-following (BYOP) base judges content against. The same base judges whatever policy you give it, so one hosted model can enforce many rules without a separate fine-tuned model for each. A fixed-label classifier does not take a policy; its categories are baked into the model.
 
 ## RMC policy packs
 
