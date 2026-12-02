@@ -293,6 +293,40 @@ def test_byop_runtime_policy_osprey_path(client, auth):
     assert resp.json()["results"][0]["label"] == "verdict"
 
 
+def test_policylm_routes_to_sidecar(client, auth):
+    # policylm (serving=sidecar) scores through the provider seam, so the mock
+    # provider serves it directly: no sidecar process, no monkeypatching.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "policylm",
+            "input": {"text": "stop harassing people"},
+            "policy": "Flag harassment.",
+        },
+    )
+    assert resp.status_code == 200
+    result = resp.json()["results"][0]
+    assert result["label"] == "verdict"
+    # Mock provider keyword scoring: "harassing" reads as violating.
+    assert result["score"] > 0.5
+
+
+def test_policylm_rejects_image(client, auth):
+    # PolicyLM is text-only, so an image request must be refused.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "policylm",
+            "input": {"mediaUrl": "https://cdn.test/x.png"},
+            "policy": "Flag harassment.",
+        },
+    )
+    assert resp.status_code == 422
+    assert "image input is not supported" in resp.json()["detail"]
+
+
 def test_modelspec_version_pin_and_duplicate(client, auth):
     spec = {
         "name": "new-classifier",

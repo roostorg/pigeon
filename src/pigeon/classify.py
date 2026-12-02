@@ -110,6 +110,12 @@ async def classify(
             )
         if media_url is not None:
             media_url = validate_media_url(media_url)
+        if mf.serving == "sidecar":
+            label = mf.labels[0] if mf.labels else "verdict"
+            score = await provider.run_policy_sidecar(
+                mf, text=text, policy=effective_policy
+            )
+            return resolved.version, [ClassifyResult(label=label, score=score)]
         messages = build_prompt(mf, text=text, policy=effective_policy, media_url=media_url)
         if mf.parser.type == "logprob_yesno":
             top_logprobs = await provider.run_chat_top_logprobs(mf, messages)

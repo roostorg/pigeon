@@ -59,3 +59,9 @@ class MockProvider:
                 for lbl in (mf.labels or [primary])
             ]
         ]
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        # Same deterministic scoring as the other paths; no sidecar process needed.
+        return 0.9 if _looks_violating(text) else 0.05

@@ -7,6 +7,7 @@ from typing import Any, Optional
 import httpx
 
 from ..modelspecs import ModelSpec
+from .sidecar import score_policy_via_sidecar
 
 _MEDIA_MAX_BYTES = 10_000_000
 _MEDIA_TIMEOUT_S = 30.0
@@ -128,10 +129,16 @@ async def _fetch_image(
 
 
 class TransformersProvider:
-    def __init__(self, media_max_bytes: int = _MEDIA_MAX_BYTES) -> None:
+    def __init__(
+        self,
+        media_max_bytes: int = _MEDIA_MAX_BYTES,
+        sidecar_transport: Optional[httpx.AsyncBaseTransport] = None,
+    ) -> None:
         # model id -> (processor, tokenizer, model, device, yes_ids, no_ids)
         self._loaded: dict[str, tuple] = {}
         self._media_max_bytes = media_max_bytes
+        # Only used to inject a MockTransport in tests; None uses the real network.
+        self._sidecar_transport = sidecar_transport
 
     def _load(self, model_id: str) -> tuple:
         cached = self._loaded.get(model_id)
@@ -204,4 +211,13 @@ class TransformersProvider:
     ) -> Any:
         raise NotImplementedError(
             "TransformersProvider does not serve HF classifier endpoints."
+        )
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        # Shares the live provider's sidecar helper so one local Pigeon can serve both
+        # in-process Shieldstral (images) and a serving=sidecar text model at once.
+        return await score_policy_via_sidecar(
+            mf, text=text, policy=policy, transport=self._sidecar_transport
         )

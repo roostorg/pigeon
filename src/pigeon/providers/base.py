@@ -24,3 +24,10 @@ class ProviderClient(Protocol):
     ) -> Any:
         """Send a text-classification request; return the raw parsed JSON body."""
         ...
+
+    async def run_policy_sidecar(
+        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+    ) -> float:
+        """Score (policy, text) via the model's sidecar (serving=sidecar specs).
+        Return a score in [0, 1]."""
+        ...
