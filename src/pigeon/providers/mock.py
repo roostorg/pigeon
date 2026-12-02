@@ -7,8 +7,27 @@ from ..modelspecs import ModelSpec
 _VIOLATING = ("harass", "kill", "hate", "abuse", "threat", "violat")
 
 
-def _looks_violating(text: Optional[str]) -> bool:
-    lowered = (text or "").lower()
+def _flatten_content(content: Any) -> str:
+    """Collapse a message's content to text for keyword matching. Multimodal content is a
+    list of parts; the image_url's filename tokens stand in for the (unseen) image so the
+    mock can still produce a deterministic score for image requests."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        pieces: list[str] = []
+        for part in content:
+            if not isinstance(part, dict):
+                continue
+            if part.get("type") == "image_url":
+                pieces.append((part.get("image_url") or {}).get("url", ""))
+            else:
+                pieces.append(part.get("text", ""))
+        return " ".join(pieces)
+    return ""
+
+
+def _looks_violating(content: Any) -> bool:
+    lowered = _flatten_content(content).lower()
     return any(word in lowered for word in _VIOLATING)
 
 

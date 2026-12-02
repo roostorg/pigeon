@@ -228,8 +228,8 @@ def test_shieldstral_logprob_policy_flow(client, auth):
     assert result["score"] > 0.5
 
 
-def test_byop_image_input_not_yet_supported(client, auth):
-    # Shieldstral is multimodal BYOP, but the chat/BYOP path is text-only for now.
+def test_byop_image_input_accepted_for_multimodal_base(client, auth):
+    # Shieldstral declares image input, so an image classify request is accepted.
     resp = client.post(
         "/v1/classify",
         headers=auth,
@@ -239,8 +239,43 @@ def test_byop_image_input_not_yet_supported(client, auth):
             "policy": "Flag violence.",
         },
     )
+    assert resp.status_code == 200
+    assert resp.json()["results"][0]["label"] == "verdict"
+
+
+def test_byop_image_input_rejected_for_text_only_base(client, auth):
+    # cope-b is a text-only BYOP base, so it must reject an image.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b",
+            "input": {"mediaUrl": "https://cdn.test/x.png"},
+            "policy": "Flag violence.",
+        },
+    )
     assert resp.status_code == 422
-    assert "image input is not yet supported" in resp.json()["detail"]
+    assert "image input is not supported" in resp.json()["detail"]
+
+
+def test_byop_image_blocked_media_url_rejected(client, auth):
+    # SSRF targets are rejected by request validation even on a multimodal base.
+    # (http loopback is intentionally allowed for local dev; see validate_media_url.)
+    for blocked in (
+        "http://169.254.169.254/x.png",
+        "https://metadata.google.internal/x.png",
+        "https://user:pass@cdn.test/x.png",
+    ):
+        resp = client.post(
+            "/v1/classify",
+            headers=auth,
+            json={
+                "model": "shieldstral",
+                "input": {"mediaUrl": blocked},
+                "policy": "Flag violence.",
+            },
+        )
+        assert resp.status_code == 422, blocked
 
 
 def test_byop_runtime_policy_osprey_path(client, auth):
