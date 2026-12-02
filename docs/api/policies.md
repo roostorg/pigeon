@@ -2,6 +2,8 @@
 
 A **policy** authored against a policy-steerable (BYOP) base mints a versioned custom model the org can classify against by name. This is the "build a custom model from an open-weight base" path, used by Coop. All endpoints are scoped to the calling org.
 
+For what a policy is, where to get one (the RMC policy packs), and when to pre-bind versus supply per call, see the [Policies guide](../guide/policies.md). This page is the HTTP reference for the pre-bound path.
+
 ## Author a policy
 
 `POST /v1/policies`

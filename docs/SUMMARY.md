@@ -12,6 +12,7 @@
   - [Hosting a Model](guide/hosting.md)
   - [Inference](guide/inference.md)
   - [Model Specs](guide/model-specs.md)
+  - [Policies](guide/policies.md)
   - [Authentication & Organizations](guide/authentication.md)
 
 ---

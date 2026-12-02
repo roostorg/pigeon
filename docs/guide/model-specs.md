@@ -68,7 +68,7 @@ parser:
   type: verdict
 ```
 
-Because `policy_argument` is `true`, this base accepts a policy. Supply it either per call (the Osprey path, `policy` in the classify request) or pre-bound via [`POST /v1/policies`](../api/policies.md) (the Coop path), which mints a versioned custom model. For the policy text itself, you can adapt a published [RMC policy pack](hosting.md#policies-to-use-with-the-model) rather than writing one from scratch.
+Because `policy_argument` is `true`, this base accepts a policy. Supply it either per call (the Osprey path, `policy` in the classify request) or pre-bound via [`POST /v1/policies`](../api/policies.md) (the Coop path), which mints a versioned custom model. For the policy text itself, you can adapt a published RMC policy pack rather than writing one from scratch; see [Policies](policies.md).
 
 ## Registering and enabling specs at runtime
 
