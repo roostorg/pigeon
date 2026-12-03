@@ -32,7 +32,7 @@ curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
 # Author a policy -> custom model, then classify against it
 curl -s localhost:8900/v1/policies -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"name":"my-harassment-policy","base":"cope-b","policyText":"Flag harassment.","display":"Harassment policy"}'
+  -d '{"name":"my-harassment-policy","base":"cope-b-a4b","policyText":"Flag harassment.","display":"Harassment policy"}'
 ```
 
 See the [API Reference](../api/) for every endpoint and its request/response shapes.

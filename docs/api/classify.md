@@ -58,7 +58,7 @@ Classify against a BYOP base with a per-call policy (the Osprey path):
 ```bash
 curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"cope-b","input":{"text":"stop harassing people"},"policy":"Flag harassment."}'
+  -d '{"model":"cope-b-a4b","input":{"text":"stop harassing people"},"policy":"Flag harassment."}'
 ```
 
 Classify against a pre-bound custom model (the Coop path, no policy sent):

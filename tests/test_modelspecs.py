@@ -7,7 +7,7 @@ from .conftest import MODELSPECS_DIR
 
 def test_load_examples():
     mfs = load_modelspecs(MODELSPECS_DIR)
-    assert set(mfs) >= {"shieldgemma-2b", "shieldstral", "cope-b"}
+    assert set(mfs) >= {"shieldgemma-2b", "shieldstral", "cope-b-a4b"}
 
 
 def test_classifier_kind():
@@ -29,5 +29,5 @@ def test_multimodal_byop_kind():
 
 def test_byop_kind():
     mfs = load_modelspecs(MODELSPECS_DIR)
-    assert mfs["cope-b"].kind == "byop"
-    assert mfs["cope-b"].policy_argument is True
+    assert mfs["cope-b-a4b"].kind == "byop"
+    assert mfs["cope-b-a4b"].policy_argument is True
