@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import math
 import os
 from typing import Any, Optional
+from urllib.parse import urlparse
 
 import httpx
 
@@ -20,6 +22,18 @@ _SYSTEM_ONE_CRITERIA = {
 # Env var holding the bearer token for the System One endpoint (Parasail / Zentropi /
 # self-host). Consistent with how LiteLLM reads endpoint keys from the environment.
 _SYSTEM_ONE_KEY_ENV = "PIGEON_SYSTEMONE_API_KEY"
+# Orgs can register systemone specs (or override endpoints via /enable) pointing
+# anywhere, so the bearer token is only attached to backends the operator trusts:
+# the known hosted endpoints by default, extendable via PIGEON_SYSTEMONE_KEY_HOSTS.
+_SYSTEM_ONE_KEY_HOSTS_ENV = "PIGEON_SYSTEMONE_KEY_HOSTS"
+_SYSTEM_ONE_DEFAULT_KEY_HOSTS = frozenset({"api.parasail.io", "api.zentropi.ai"})
+
+
+def _system_one_key_hosts() -> frozenset[str]:
+    raw = os.environ.get(_SYSTEM_ONE_KEY_HOSTS_ENV)
+    if raw is None or raw.strip() == "":
+        return _SYSTEM_ONE_DEFAULT_KEY_HOSTS
+    return frozenset(host.strip().lower() for host in raw.split(",") if host.strip())
 
 # LiteLLM model-name prefixes per runtime. See https://docs.litellm.ai/docs/providers
 _RUNTIME_PREFIX = {
@@ -150,7 +164,8 @@ class LiteLLMProvider:
         }
         headers = {}
         key = os.environ.get(_SYSTEM_ONE_KEY_ENV)
-        if key:
+        host = (urlparse(url).hostname or "").lower()
+        if key and host in _system_one_key_hosts():
             headers["Authorization"] = f"Bearer {key}"
         async with httpx.AsyncClient(
             timeout=self._timeout, follow_redirects=False, transport=self._transport
@@ -165,6 +180,10 @@ class LiteLLMProvider:
         for pid in policies:
             answer = answers.get(pid)
             noul = answer.get("noul") if isinstance(answer, dict) else None
-            if isinstance(noul, (int, float)):
+            if (
+                isinstance(noul, (int, float))
+                and not isinstance(noul, bool)
+                and math.isfinite(noul)
+            ):
                 scores[pid] = min(1.0, max(0.0, float(noul)))
         return scores

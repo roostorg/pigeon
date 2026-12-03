@@ -377,6 +377,42 @@ def test_policy_and_policies_are_mutually_exclusive(client, auth):
     assert resp.status_code == 422
 
 
+def test_systemone_rejects_image_input(client, auth):
+    # cope-b-s1 is text-only; an image must 422 rather than silently scoring empty text.
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "cope-b-s1",
+            "input": {"mediaUrl": "https://cdn.test/x.png"},
+            "policy": "Flag violence.",
+        },
+    )
+    assert resp.status_code == 422
+    assert "image input is not supported" in resp.json()["detail"]
+
+
+def test_batch_policies_rejected_on_pre_bound_policy(client, auth):
+    # A pre-bound policy model carries its own policy; a batch must target the base.
+    created = client.post(
+        "/v1/policies",
+        headers=auth,
+        json={"name": "s1-bound", "base": "cope-b-s1", "policyText": "Flag harassment."},
+    )
+    assert created.status_code == 200
+    resp = client.post(
+        "/v1/classify",
+        headers=auth,
+        json={
+            "model": "s1-bound",
+            "input": {"text": "x"},
+            "policies": {"a": "Flag bullying."},
+        },
+    )
+    assert resp.status_code == 422
+    assert "bound to a policy" in resp.json()["detail"]
+
+
 def test_policylm_rejects_image(client, auth):
     # PolicyLM is text-only, so an image request must be refused.
     resp = client.post(

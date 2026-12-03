@@ -66,7 +66,9 @@ async def test_system_one_builds_one_question_per_policy_and_maps_noul():
     assert seen["auth"] is None
 
 
-async def test_system_one_sends_bearer_from_env(monkeypatch: pytest.MonkeyPatch):
+async def test_system_one_sends_bearer_only_to_allowed_hosts(
+    monkeypatch: pytest.MonkeyPatch,
+):
     monkeypatch.setenv("PIGEON_SYSTEMONE_API_KEY", "secret-token")
     seen = {}
 
@@ -74,8 +76,34 @@ async def test_system_one_sends_bearer_from_env(monkeypatch: pytest.MonkeyPatch)
         seen["auth"] = request.headers.get("authorization")
         return httpx.Response(200, json={"answers": {"v": {"noul": 0.5}}})
 
+    # Default allowlist covers the known hosted backends.
+    await _provider(handler).run_system_one(
+        _mf("https://api.parasail.io/v1/systemone"), content="x", policies={"v": "p"}
+    )
+    assert seen["auth"] == "Bearer secret-token"
+
+    # Any other endpoint (org-registered spec, /enable override) never sees the key.
+    await _provider(handler).run_system_one(_mf(), content="x", policies={"v": "p"})
+    assert seen["auth"] is None
+
+    # Operators can extend the allowlist for self-hosted backends with auth.
+    monkeypatch.setenv("PIGEON_SYSTEMONE_KEY_HOSTS", "api.example.test")
     await _provider(handler).run_system_one(_mf(), content="x", policies={"v": "p"})
     assert seen["auth"] == "Bearer secret-token"
+
+
+async def test_system_one_drops_nan_and_bool_answers():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            content=b'{"answers": {"a": {"noul": NaN}, "b": {"noul": true}, "c": {"noul": 0.4}}}',
+            headers={"content-type": "application/json"},
+        )
+
+    scores = await _provider(handler).run_system_one(
+        _mf(), content="x", policies={"a": "p", "b": "p", "c": "p"}
+    )
+    assert scores == {"c": 0.4}
 
 
 async def test_system_one_clamps_and_drops_unanswered():
@@ -104,7 +132,9 @@ async def test_system_one_rejects_blocked_endpoint():
     def handler(request: httpx.Request) -> httpx.Response:  # pragma: no cover
         raise AssertionError("must not be called")
 
+    # Build a valid spec first, then swap the endpoint: assignment skips pydantic
+    # validation, so this exercises the provider's own validate_inference_endpoint.
+    mf = _mf()
+    mf.model.endpoint = "https://metadata.google.internal"
     with pytest.raises(ValueError):
-        await _provider(handler).run_system_one(
-            _mf("https://metadata.google.internal"), content="x", policies={"a": "p"}
-        )
+        await _provider(handler).run_system_one(mf, content="x", policies={"a": "p"})

@@ -113,6 +113,15 @@ async def classify(
     text = _merge_thread_context(text, context)
 
     if mf.format == "systemone":
+        if media_url is not None and "image" not in mf.input_types:
+            raise ValueError(
+                f"model '{mf.name}': image input is not supported by this model"
+            )
+        if policies is not None and resolved.bound_policy is not None:
+            raise ValueError(
+                f"model '{mf.name}' is bound to a policy; send batch `policies` "
+                "to the base model instead"
+            )
         # System One is batch-native: one request scores every question in one pass.
         # A single `policy` is just a one-question batch keyed "verdict".
         questions = policies if policies is not None else {"verdict": effective_policy or ""}
