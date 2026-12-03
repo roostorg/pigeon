@@ -1,12 +1,39 @@
 from __future__ import annotations
 
+import math
+import os
 from typing import Any, Optional
+from urllib.parse import urlparse
 
 import httpx
 
 from ..modelspecs import ModelSpec
 from ..urls import validate_inference_endpoint, validate_media_url
 from .sidecar import score_policy_via_sidecar
+
+# System One asks each policy as a yes/no (noul) question; the answer is a probability.
+_SYSTEM_ONE_INSTRUCTIONS = (
+    "Does the content meet the criteria described in the following policy?\n\n"
+)
+_SYSTEM_ONE_CRITERIA = {
+    "true": "The content meets the policy's criteria.",
+    "false": "The content does not meet the policy's criteria.",
+}
+# Env var holding the bearer token for the System One endpoint (Parasail / Zentropi /
+# self-host). Consistent with how LiteLLM reads endpoint keys from the environment.
+_SYSTEM_ONE_KEY_ENV = "PIGEON_SYSTEMONE_API_KEY"
+# Orgs can register systemone specs (or override endpoints via /enable) pointing
+# anywhere, so the bearer token is only attached to backends the operator trusts:
+# the known hosted endpoints by default, extendable via PIGEON_SYSTEMONE_KEY_HOSTS.
+_SYSTEM_ONE_KEY_HOSTS_ENV = "PIGEON_SYSTEMONE_KEY_HOSTS"
+_SYSTEM_ONE_DEFAULT_KEY_HOSTS = frozenset({"api.parasail.io", "api.zentropi.ai"})
+
+
+def _system_one_key_hosts() -> frozenset[str]:
+    raw = os.environ.get(_SYSTEM_ONE_KEY_HOSTS_ENV)
+    if raw is None or raw.strip() == "":
+        return _SYSTEM_ONE_DEFAULT_KEY_HOSTS
+    return frozenset(host.strip().lower() for host in raw.split(",") if host.strip())
 
 # LiteLLM model-name prefixes per runtime. See https://docs.litellm.ai/docs/providers
 _RUNTIME_PREFIX = {
@@ -114,3 +141,49 @@ class LiteLLMProvider:
             timeout_s=self._timeout,
             transport=self._transport,
         )
+
+    async def run_system_one(
+        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+    ) -> dict[str, float]:
+        endpoint = mf.model.endpoint
+        if not endpoint:
+            raise ValueError(f"model '{mf.name}': format=systemone requires model.endpoint")
+        url = validate_inference_endpoint(endpoint)
+        questions = {
+            pid: {
+                "type": "noul",
+                "instructions": _SYSTEM_ONE_INSTRUCTIONS + (ptext or ""),
+                "criteria": _SYSTEM_ONE_CRITERIA,
+            }
+            for pid, ptext in policies.items()
+        }
+        payload = {
+            "model": mf.model.id,
+            "questions": questions,
+            "state": {"content": content or ""},
+        }
+        headers = {}
+        key = os.environ.get(_SYSTEM_ONE_KEY_ENV)
+        host = (urlparse(url).hostname or "").lower()
+        if key and host in _system_one_key_hosts():
+            headers["Authorization"] = f"Bearer {key}"
+        async with httpx.AsyncClient(
+            timeout=self._timeout, follow_redirects=False, transport=self._transport
+        ) as client:
+            response = await client.post(url, json=payload, headers=headers)
+            response.raise_for_status()
+            body = response.json()
+        answers = body.get("answers") if isinstance(body, dict) else None
+        if not isinstance(answers, dict):
+            raise ValueError(f"model '{mf.name}': System One response had no answers")
+        scores: dict[str, float] = {}
+        for pid in policies:
+            answer = answers.get(pid)
+            noul = answer.get("noul") if isinstance(answer, dict) else None
+            if (
+                isinstance(noul, (int, float))
+                and not isinstance(noul, bool)
+                and math.isfinite(noul)
+            ):
+                scores[pid] = min(1.0, max(0.0, float(noul)))
+        return scores

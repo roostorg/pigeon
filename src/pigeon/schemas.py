@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .modelspecs import ModelSpec
 from .urls import validate_inference_endpoint, validate_media_url
@@ -117,6 +117,25 @@ class ClassifyRequest(BaseModel):
     model: str
     input: ClassifyInput
     policy: Optional[str] = None
+    # Batch scoring: a map of {policy_id: policy_text}. A batch-capable format (System
+    # One) scores the content against every policy in one request and returns one result
+    # per id (label == the id). Mutually exclusive with `policy`.
+    policies: Optional[dict[str, str]] = None
+
+    @field_validator("policies")
+    @classmethod
+    def _validate_policies(
+        cls, value: Optional[dict[str, str]]
+    ) -> Optional[dict[str, str]]:
+        if value is not None and not value:
+            raise ValueError("policies must not be empty when provided")
+        return value
+
+    @model_validator(mode="after")
+    def _one_policy_form(self) -> "ClassifyRequest":
+        if self.policy is not None and self.policies is not None:
+            raise ValueError("pass either `policy` or `policies`, not both")
+        return self
 
 
 class ClassifyResult(BaseModel):
