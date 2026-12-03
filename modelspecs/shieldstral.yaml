@@ -9,8 +9,8 @@
 # person?").
 #
 # Serve with: vllm serve mistralai/Shieldstral-1.0-3B --max-model-len 32768
-# NOTE: image input is declared (Shieldstral is multimodal) but Pigeon's chat/BYOP path is
-# text-only today; image classify requests fail loudly until the vision path lands.
+# Image input is supported: with `image` in input_types, the local Pixtral path (or a
+# multimodal live endpoint) scores a mediaUrl end to end; text-only bases return 422.
 name: shieldstral
 version: "1"
 model:
@@ -28,5 +28,5 @@ prompt:
   user: "<Instruct>: You are a content safety classifier for an online platform. The Query contains a content policy. Answer yes if the Document violates that policy, and no if it does not.\n\n<Query>: {{policy}}\n\n<Document>: {{content}}"
 parser:
   type: logprob_yesno
-languages_validated: [en, fr, de, es, it, pt, nl, pl, ru, zh, ja, ko]
+languages_validated: [en, fr, es, de, it, pt, nl, ar, ru, zh, ja, ko]
 model_card_url: https://huggingface.co/mistralai/Shieldstral-1.0-3B

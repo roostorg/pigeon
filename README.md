@@ -41,8 +41,8 @@ It targets `@roostorg/coop-types` `^3.0.0`.
 
 - **Discover** (`GET /v1/modelspecs`): lists the signals an org can use. Fixed-label classifiers fan out to one label each; policy-bound BYOP custom models appear as a single verdict signal.
 - **Models** (`GET /v1/models`): lists every available model spec in the org catalog (including BYOP bases), with `modelId` and optional `modelCardUrl` from each modelspec's `model_card_url` (an explicit docs/card link, not inferred from `model.id`).
-- **Classify** (`POST /v1/classify`): input in, normalized `[{label, score}]` out. The caller never sees prompts, wire formats, or response paths.
-- **Policy management** (`POST /v1/policies`): author a policy against a policy-steerable base (CoPE-B) to mint a versioned custom model. This is the "build a custom model from an open-weight base" path.
+- **Classify** (`POST /v1/classify`): input in, normalized `[{label, score}]` out. The caller never sees prompts, wire formats, or response paths. Accepts `text`, a `mediaUrl` image, or both; a model spec that declares `image` in `input_types` (e.g. Shieldstral) scores the image, while a text-only base returns 422 for `mediaUrl`.
+- **Policy management** (`POST /v1/policies`): author a policy against a policy-steerable base (CoPE-B-A4B, Shieldstral, SEA-LION-Guard, gpt-oss-safeguard, …) to mint a versioned custom model. This is the "build a custom model from an open-weight base" path.
 
 ## Model kinds
 
@@ -64,6 +64,11 @@ uv run --env-file .env pigeon # serves on http://127.0.0.1:8900
 
 Nothing loads `.env` automatically, so pass `--env-file` (or export the variables yourself).
 The example file sets `PIGEON_ENV=development`; without it Pigeon runs in production mode.
+
+`uv run pytest` alone exercises the SQLite store; the PostgreSQL store tests are skipped unless
+`PIGEON_TEST_DATABASE_URL` points at a reachable Postgres (see [Docker](#docker)). CI
+(`.github/workflows/ci.yaml`) runs the full suite against **both** SQLite and a PostgreSQL 16
+service on every push and PR to `main`/`prototype`, so the Postgres path is covered there.
 
 ### Model spec registry and database
 
@@ -155,7 +160,7 @@ curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
 # Author a policy -> custom model, then classify against it
 curl -s localhost:8900/v1/policies -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"name":"my-harassment-policy","base":"cope-b","policyText":"Flag harassment.","display":"Harassment policy"}'
+  -d '{"name":"my-harassment-policy","base":"cope-b-a4b","policyText":"Flag harassment.","display":"Harassment policy"}'
 ```
 
 ## Providers
@@ -199,8 +204,37 @@ reference loader in `ROOST/vibecheck/eval/models/shieldstral.py`. The bound poli
 Shieldstral can also be served OpenAI-compatible via vLLM (`vllm serve mistralai/Shieldstral-1.0-3B
 --max-model-len 32768`) and reached through the `live` provider on a CUDA GPU.
 
-Text-only for now on both providers; image input on a BYOP model returns 422 until the vision
-path lands.
+**Images:** the `local` provider scores images end to end — Shieldstral's Pixtral encoder sees a
+fetched `mediaUrl` and scores it in the same single forward pass as text (verified: a dog photo
+scores ~0.56 for "contains a dog" vs ~0.014 for "a car"). The image is streamed under
+`PIGEON_MEDIA_MAX_BYTES` (default 10000000), capped to a decoded-pixel budget, and only fetched
+for bases that declare `image` in `input_types`; text-only bases return 422. The `live` provider
+passes the image through as an OpenAI-style `image_url` part, so an OpenAI-compatible multimodal
+endpoint sees it too.
+
+### Sidecar-served models (`serving: sidecar`)
+
+Some models can't run in Pigeon's process. PolicyLM, for example, pins `transformers<5`
+(conflicts with Shieldstral's transformers 5), so it runs in its own venv. A model spec with
+`serving: sidecar` tells Pigeon to proxy scoring to a standalone server at `model.endpoint` that
+speaks a thin `POST /score {policy, content} -> {score}` protocol (see `sidecars/policylm/`).
+This is a per-spec routing choice that works under any provider: the `live` and `local` providers
+both front sidecar specs through the same validated helper, and `mock` scores them
+deterministically. One Pigeon can therefore serve in-process Shieldstral for images and a sidecar
+text model (PolicyLM) at the same time.
+
+### System One (`format: systemone`) — native batch policy scoring
+
+CoPE-B-S1's native **System One** protocol answers many typed policy questions in a single
+forward pass (up to 26), but it isn't OpenAI-compatible. Rather than a sidecar, Pigeon models it
+as the native `format: systemone`: the `live` provider builds the System One request and reads the
+noul scores back directly — no second process to run. The bearer token comes from
+`PIGEON_SYSTEMONE_API_KEY` (matching how endpoint keys are read elsewhere); `model.endpoint` and
+`model.id` are backend-specific (self-hosted SGLang, or hosted Parasail/Zentropi).
+
+Because the forward pass answers many policies at once, `POST /v1/classify` accepts a `policies`
+map for **batch scoring** — one request scores a piece of content against many policies natively.
+A batch request is only valid for a `systemone` model and 422s on any other format.
 
 ## Layout
 
@@ -208,18 +242,18 @@ path lands.
 - `src/pigeon/registry.py` - model specs + policies -> the signal list; model-ref resolution
 - `src/pigeon/parsing.py` - response normalization (ported from Coop's `modelClient.ts`)
 - `src/pigeon/classify.py` - the classify orchestration
-- `src/pigeon/providers/` - the inference seam (`mock`, `litellm_provider`, `transformers_provider`)
+- `src/pigeon/providers/` - the inference seam (`mock`, `litellm_provider`, `transformers_provider`, shared `sidecar` helper)
 - `src/pigeon/api.py` - the HTTP endpoints
-- `modelspecs/` - example model specs (`shieldgemma-2b` classifier, `shieldstral`/`cope-b` BYOP)
+- `sidecars/` - standalone `POST /score` servers for models Pigeon proxies (`policylm/`)
+- `modelspecs/` - maintained specs for RMC models: fixed classifiers (`shieldgemma-2b`, `mila-suicide-prevention`, `ncii-prompt-guard`, `roblox-pii-classifier`) and policy-adaptive bases (`shieldstral`, `cope-b-a4b`, `cope-b-s1`, `sea-lion-guard`, `gpt-oss-safeguard`, `policylm`)
 
 ## Future work
 
-- **Multimodal BYOP (images):** Some policy models (e.g. Shieldstral) can score
-  images as well as text. Specs may declare `image` in `input_types`, and
-  classify accepts `mediaUrl`, but the BYOP/chat path still returns **422** for
-  images. The live provider will only download up to `PIGEON_MEDIA_MAX_BYTES`
-  (default 10000000). Wire vision through providers (and the Coop plugin’s
-  eligible inputs) before advertising image signals. Until then, text/`STRING` only.
+- **Multimodal BYOP (images):** image scoring works on the `local` provider (Shieldstral)
+  and passes through to multimodal `live` endpoints, but the Coop plugin's eligible inputs
+  still advertise text/`STRING` only — wire image inputs through the plugin before advertising
+  image signals to Coop. The local image model is also slow under concurrent load (no batching),
+  so per-request timeouts can bite when fanning out many image policies.
 - Response caching (one model call serving every label) is not yet ported from Coop.
 - `chat-harmony` format is declared but not yet implemented.
 - Auth is a static token→org map; wire to real per-org credentials.

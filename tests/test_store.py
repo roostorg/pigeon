@@ -16,7 +16,7 @@ def test_create_org_seeds_yaml_catalog(tmp_path):
     store = Store(tmp_path / "pigeon.db", seed_dir=MODELSPECS_DIR)
     store.create_org(ORG, "Org A")
     names = {row["name"] for row in store.modelspec_versions(ORG)}
-    assert names >= {"shieldgemma-2b", "shieldstral", "cope-b"}
+    assert names >= {"shieldgemma-2b", "shieldstral", "cope-b-a4b"}
     spec = store.get_modelspec(ORG, "shieldgemma-2b", "3")
     assert spec is not None
     assert spec.kind == "classifier"
@@ -86,12 +86,12 @@ def test_enable_pins_version_and_endpoint(tmp_path):
 def test_upsert_policy_pins_base_version(tmp_path):
     store = Store(tmp_path / "pigeon.db", seed_dir=MODELSPECS_DIR)
     store.create_org(ORG, "Org A")
-    version = store.upsert_policy(ORG, "harass", "cope-b", "Flag harassment.", "Harassment")
+    version = store.upsert_policy(ORG, "harass", "cope-b-a4b", "Flag harassment.", "Harassment")
     assert version == 1
     policy = store.get_policy(ORG, "harass")
     assert policy is not None
-    assert policy["base"] == "cope-b"
-    assert policy["base_version"] == store.get_modelspec(ORG, "cope-b").version
+    assert policy["base"] == "cope-b-a4b"
+    assert policy["base_version"] == store.get_modelspec(ORG, "cope-b-a4b").version
 
 
 def test_legacy_global_catalog_stashed_until_org_exists(tmp_path):
@@ -145,14 +145,14 @@ def test_upsert_policy_seeds_catalog_for_org_without_specs(tmp_path):
     )
     store._conn.commit()
     assert store.modelspec_versions("orphan") == []
-    store.upsert_policy("orphan", "pol", "cope-b", "Flag it.", "Policy")
+    store.upsert_policy("orphan", "pol", "cope-b-a4b", "Flag it.", "Policy")
     assert store.get_policy("orphan", "pol") is not None
 
 
 def test_delete_policies(tmp_path):
     store = Store(tmp_path / "pigeon.db", seed_dir=MODELSPECS_DIR)
     store.create_org(ORG, "Org A")
-    store.upsert_policy(ORG, "harass", "cope-b", "x", "x")
+    store.upsert_policy(ORG, "harass", "cope-b-a4b", "x", "x")
     store.delete_policies(ORG, "harass")
     assert store.get_policy(ORG, "harass") is None
     assert store.latest_policies(ORG) == []

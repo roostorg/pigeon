@@ -1,8 +1,9 @@
-# PolicyLM-1.7B (musubilabs): a small, fast schema-conditioned safety classifier. It pins
-# transformers>=4.57,<5, which conflicts with Pigeon's transformers 5 (Shieldstral), so it
-# runs in its own venv behind the policylm sidecar (sidecars/policylm/server.py) and Pigeon
-# proxies scoring to it. BYOP: call it directly with a `policy` at request time; the policy
-# is carried to PolicyLM as a single category and the returned unsafe_score is the verdict.
+# PolicyLM-1.7B (musubilabs): a small, fast schema-conditioned safety classifier (Qwen3-1.7B
+# base, evaluated across 19 languages). It pins transformers==4.57.6, which conflicts with
+# Pigeon's transformers 5 (Shieldstral), so it runs in its own venv behind the policylm
+# sidecar (sidecars/policylm/server.py) and Pigeon proxies scoring to it. BYOP: call it
+# directly with a `policy` at request time; the policy is carried to PolicyLM as a single
+# category and that category's safety score is the verdict.
 name: policylm
 version: "1"
 model:
@@ -17,5 +18,5 @@ input_types: [text]
 parser:
   type: verdict
 labels: [verdict]
-languages_validated: [en]
+languages_validated: [multilingual]
 model_card_url: https://huggingface.co/musubilabs/policylm-1.7b

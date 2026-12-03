@@ -15,7 +15,7 @@ def test_discover_lists_classifier_not_byop_base(client, auth):
     assert "shieldgemma-2b" in ids
     # BYOP bases are reachable only via a bound policy, never exposed as a signal directly.
     assert "shieldstral" not in ids
-    assert "cope-b" not in ids
+    assert "cope-b-a4b" not in ids
 
 
 def test_list_models_returns_catalog_with_model_card_urls(client, auth):
@@ -23,16 +23,16 @@ def test_list_models_returns_catalog_with_model_card_urls(client, auth):
     body = client.get("/v1/models", headers=auth).json()
     by_id = {m["id"]: m for m in body["models"]}
     assert "shieldgemma-2b" in by_id
-    assert "cope-b" in by_id
+    assert "cope-b-a4b" in by_id
     assert "shieldstral" in by_id
     sg = by_id["shieldgemma-2b"]
     assert sg["modelId"] == "google/shieldgemma-2b"
     assert sg["modelCardUrl"] == "https://huggingface.co/google/shieldgemma-2b"
     assert sg["enabled"] is True
     assert sg["kind"] == "classifier"
-    assert by_id["cope-b"]["kind"] == "byop"
-    assert by_id["cope-b"]["modelId"] == "zentropi/cope-b"
-    assert by_id["cope-b"]["modelCardUrl"] == "https://huggingface.co/zentropi/cope-b"
+    assert by_id["cope-b-a4b"]["kind"] == "byop"
+    assert by_id["cope-b-a4b"]["modelId"] == "zentropi-ai/cope-b-a4b"
+    assert by_id["cope-b-a4b"]["modelCardUrl"] == "https://huggingface.co/zentropi-ai/cope-b-a4b"
 
 
 def test_discover_exposes_underlying_model_id(client, auth):
@@ -130,7 +130,7 @@ def test_byop_pre_bound_policy_flow(client, auth):
         headers=auth,
         json={
             "name": "my-harassment-policy",
-            "base": "cope-b",
+            "base": "cope-b-a4b",
             "policyText": "Flag content that harasses a person.",
             "display": "Harassment policy",
         },
@@ -142,7 +142,7 @@ def test_byop_pre_bound_policy_flow(client, auth):
     disc = client.get("/v1/modelspecs", headers=auth).json()["modelspecs"]
     custom = next(m for m in disc if m["id"] == "my-harassment-policy")
     assert custom["kind"] == "byop"
-    assert custom["base"] == "cope-b"
+    assert custom["base"] == "cope-b-a4b"
     assert [lbl["id"] for lbl in custom["labels"]] == ["verdict"]
 
     # Classify against it: policy is held server-side, request sends no policy.
@@ -162,7 +162,7 @@ def test_byop_policy_versions_increment(client, auth):
         r = client.post(
             "/v1/policies",
             headers=auth,
-            json={"name": "p", "base": "cope-b", "policyText": f"v{expected}"},
+            json={"name": "p", "base": "cope-b-a4b", "policyText": f"v{expected}"},
         )
         assert r.json()["version"] == expected
 
@@ -180,14 +180,14 @@ def test_byop_cope_b_policy_flow(client, auth):
     created = client.post(
         "/v1/policies",
         headers=auth,
-        json={"name": "cope-harassment", "base": "cope-b", "policyText": "Flag harassment."},
+        json={"name": "cope-harassment", "base": "cope-b-a4b", "policyText": "Flag harassment."},
     )
     assert created.status_code == 200
 
     disc = client.get("/v1/modelspecs", headers=auth).json()["modelspecs"]
     custom = next(m for m in disc if m["id"] == "cope-harassment")
     assert custom["kind"] == "byop"
-    assert custom["base"] == "cope-b"
+    assert custom["base"] == "cope-b-a4b"
 
     resp = client.post(
         "/v1/classify",
@@ -244,12 +244,12 @@ def test_byop_image_input_accepted_for_multimodal_base(client, auth):
 
 
 def test_byop_image_input_rejected_for_text_only_base(client, auth):
-    # cope-b is a text-only BYOP base, so it must reject an image.
+    # cope-b-a4b is a text-only BYOP base, so it must reject an image.
     resp = client.post(
         "/v1/classify",
         headers=auth,
         json={
-            "model": "cope-b",
+            "model": "cope-b-a4b",
             "input": {"mediaUrl": "https://cdn.test/x.png"},
             "policy": "Flag violence.",
         },
@@ -284,7 +284,7 @@ def test_byop_runtime_policy_osprey_path(client, auth):
         "/v1/classify",
         headers=auth,
         json={
-            "model": "cope-b",
+            "model": "cope-b-a4b",
             "input": {"text": "harass"},
             "policy": "Flag harassment.",
         },
@@ -349,12 +349,12 @@ def test_systemone_batch_returns_one_result_per_policy(client, auth):
 
 
 def test_batch_policies_rejected_on_non_systemone_model(client, auth):
-    # cope-b is a chat BYOP base, not a batch-capable format, so policies is a 422.
+    # cope-b-a4b is a chat BYOP base, not a batch-capable format, so policies is a 422.
     resp = client.post(
         "/v1/classify",
         headers=auth,
         json={
-            "model": "cope-b",
+            "model": "cope-b-a4b",
             "input": {"text": "harass"},
             "policies": {"a": "Flag harassment."},
         },
@@ -486,7 +486,7 @@ def test_policy_delete_removes_latest_listing(client, auth):
     assert client.post(
         "/v1/policies",
         headers=auth,
-        json={"name": "temporary", "base": "cope-b", "policyText": "x"},
+        json={"name": "temporary", "base": "cope-b-a4b", "policyText": "x"},
     ).status_code == 200
     assert client.delete("/v1/policies/temporary", headers=auth).status_code == 204
     assert client.get("/v1/policies", headers=auth).json()["policies"] == []

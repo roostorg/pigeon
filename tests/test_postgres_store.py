@@ -102,15 +102,15 @@ def test_postgres_token_create_resolve_revoke(store):
 def test_postgres_policy_versions_enable_and_delete(store):
     org_id = f"pg-{uuid.uuid4().hex[:8]}"
     store.create_org(org_id, "PG Org")
-    v1 = store.upsert_policy(org_id, "harass", "cope-b", "Flag it.", "Harassment")
-    v2 = store.upsert_policy(org_id, "harass", "cope-b", "Flag louder.", "Harassment")
+    v1 = store.upsert_policy(org_id, "harass", "cope-b-a4b", "Flag it.", "Harassment")
+    v2 = store.upsert_policy(org_id, "harass", "cope-b-a4b", "Flag louder.", "Harassment")
     assert v1 == 1
     assert v2 == 2
     latest = store.get_policy(org_id, "harass")
     assert latest is not None
     assert latest["version"] == 2
-    store.enable(org_id, "cope-b", "1", endpoint="https://example.test/infer")
-    binding = store.get_binding(org_id, "cope-b")
+    store.enable(org_id, "cope-b-a4b", "1", endpoint="https://example.test/infer")
+    binding = store.get_binding(org_id, "cope-b-a4b")
     assert binding is not None
     assert binding["endpoint"] == "https://example.test/infer"
     assert binding["enabled"] is True
@@ -167,7 +167,7 @@ def test_postgres_concurrent_policy_upsert_across_pool(store):
 
     def write(i: int) -> int:
         return store.upsert_policy(
-            org_id, "concurrent-pol", "cope-b", f"Rule {i}", "Concurrent"
+            org_id, "concurrent-pol", "cope-b-a4b", f"Rule {i}", "Concurrent"
         )
 
     with ThreadPoolExecutor(max_workers=6) as pool:
