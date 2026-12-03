@@ -25,6 +25,36 @@ Score content with a model. Pigeon resolves the model spec, runs the configured 
 | `input.mediaUrl` | string | Optional URL of media to score (see [Model Specs](../guide/model-specs.md#multimodal-input)). |
 | `input.context` | object | Optional conversational context, e.g. `{"thread": {"messages": [{"role": "user", "text": "..."}]}}`. |
 | `policy` | string | Optional per-call policy for a BYOP base (the Osprey path). Omit when classifying against a pre-bound custom model. |
+| `policies` | object | Batch scoring on a `systemone` model: a map of question id to policy text, scored in one forward pass. Mutually exclusive with `policy`; must not be empty; `422` on any non-batch format or against a pre-bound policy model. |
+
+## Batch scoring (`policies`)
+
+System One decision models (`format: systemone`, e.g. CoPE-B-S1) answer many typed policy questions in one forward pass. Send a `policies` map and get one result per id:
+
+```json
+{
+  "model": "cope-b-s1",
+  "input": { "text": "you are worthless" },
+  "policies": {
+    "bullying": "Flag content that bullies a person.",
+    "hate": "Flag identity-based attacks.",
+    "contact-info": "Flag sharing of personal contact information."
+  }
+}
+```
+
+```json
+{
+  "model": "cope-b-s1@1",
+  "results": [
+    { "label": "bullying", "score": 0.91 },
+    { "label": "hate", "score": 0.12 },
+    { "label": "contact-info", "score": 0.03 }
+  ]
+}
+```
+
+A single `policy` on a `systemone` model works too (one `verdict` question). `policies` on any other format returns `422`: fanning out N separate calls would cost the same as the caller doing it, so Pigeon refuses rather than hiding the cost. Questions the model does not answer are absent from `results`.
 
 ## Response
 
