@@ -221,3 +221,10 @@ class TransformersProvider:
         return await score_policy_via_sidecar(
             mf, text=text, policy=policy, transport=self._sidecar_transport
         )
+
+    async def run_system_one(
+        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+    ) -> dict[str, float]:
+        raise NotImplementedError(
+            "TransformersProvider does not call remote System One endpoints; use the live provider."
+        )

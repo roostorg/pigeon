@@ -31,3 +31,11 @@ class ProviderClient(Protocol):
         """Score (policy, text) via the model's sidecar (serving=sidecar specs).
         Return a score in [0, 1]."""
         ...
+
+    async def run_system_one(
+        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+    ) -> dict[str, float]:
+        """Score one content against many policies in a single System One request
+        (format=systemone). Each policy becomes one typed question answered in the same
+        forward pass. Return {policy_id: score in [0, 1]} for the ids answered."""
+        ...

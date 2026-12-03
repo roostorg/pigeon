@@ -65,3 +65,9 @@ class MockProvider:
     ) -> float:
         # Same deterministic scoring as the other paths; no sidecar process needed.
         return 0.9 if _looks_violating(text) else 0.05
+
+    async def run_system_one(
+        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+    ) -> dict[str, float]:
+        score = 0.9 if _looks_violating(content) else 0.05
+        return {pid: score for pid in policies}
