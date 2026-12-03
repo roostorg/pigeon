@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <style>
+    path { fill: #1b1f14; }
+    @media (prefers-color-scheme: dark) { path { fill: #ffffff; } }
+  </style>
+  <defs><mask id="c"><rect width="96" height="96" fill="white"/><path d="M27 30 L57 37 L49 51 L31 45 Z" fill="black"/><path d="M61 20 L64 23 L61 26 L58 23 Z" fill="black"/></mask></defs>
+  <g transform="translate(4 14)"><path d="M86 27 L75 23 L66 12 L55 19 L39 23 L20 26 L3 41 L21 45 L39 57 L56 54 L67 44 L62 33 L75 31 Z" mask="url(#c)"/><path d="M30.5 33 L52.5 38.3 L46 47.5 L33 42.8 Z"/></g>
+</svg>

@@ -1,0 +1,77 @@
+# Classify
+
+`POST /v1/classify`
+
+Score content with a model. Pigeon resolves the model spec, runs the configured provider, and returns a normalized list of `{label, score}` results. The caller never sees prompts, wire formats, or response paths.
+
+## Request
+
+```json
+{
+  "model": "shieldgemma-2b",
+  "input": {
+    "text": "you are worthless",
+    "mediaUrl": null,
+    "context": null
+  },
+  "policy": null
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | string | The model spec `name`. May be pinned to a version with `name@version`. |
+| `input.text` | string | The text to score. |
+| `input.mediaUrl` | string | Optional URL of media to score (see [Model Specs](../guide/model-specs.md#multimodal-input)). |
+| `input.context` | object | Optional conversational context, e.g. `{"thread": {"messages": [{"role": "user", "text": "..."}]}}`. |
+| `policy` | string | Optional per-call policy for a BYOP base (the Osprey path). Omit when classifying against a pre-bound custom model. |
+
+## Response
+
+```json
+{
+  "model": "shieldgemma-2b@3",
+  "results": [
+    { "label": "harassment", "score": 0.97 },
+    { "label": "hate", "score": 0.08 },
+    { "label": "sexual", "score": 0.02 },
+    { "label": "dangerous", "score": 0.01 }
+  ]
+}
+```
+
+- `model` echoes the resolved `name@version`.
+- A fixed-label `classifier` returns one result per label; a BYOP model returns a single `verdict` result.
+
+## Examples
+
+Classify against a fixed-label classifier:
+
+```bash
+curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"shieldgemma-2b","input":{"text":"you are worthless"}}'
+```
+
+Classify against a BYOP base with a per-call policy (the Osprey path):
+
+```bash
+curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"cope-b","input":{"text":"stop harassing people"},"policy":"Flag harassment."}'
+```
+
+Classify against a pre-bound custom model (the Coop path, no policy sent):
+
+```bash
+curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"my-harassment-policy","input":{"text":"stop harassing people"}}'
+```
+
+## Errors
+
+- `404`: the model is unknown, or the pinned `name@version` does not exist.
+- `422`: the request is malformed, or an image was sent to a text-only model.
+
+See [Errors](errors.md).
