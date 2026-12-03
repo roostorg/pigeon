@@ -349,12 +349,12 @@ def test_systemone_batch_returns_one_result_per_policy(client, auth):
 
 
 def test_batch_policies_rejected_on_non_systemone_model(client, auth):
-    # cope-b is a chat BYOP base, not a batch-capable format, so policies is a 422.
+    # cope-b-a4b is a chat BYOP base, not a batch-capable format, so policies is a 422.
     resp = client.post(
         "/v1/classify",
         headers=auth,
         json={
-            "model": "cope-b",
+            "model": "cope-b-a4b",
             "input": {"text": "harass"},
             "policies": {"a": "Flag harassment."},
         },

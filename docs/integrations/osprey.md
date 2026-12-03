@@ -10,7 +10,7 @@ An Osprey rule calls a user-defined function (UDF) that issues one [`POST /v1/cl
 
 ```json
 {
-  "model": "cope-b",
+  "model": "cope-b-a4b",
   "input": { "text": "stop harassing people" },
   "policy": "Flag harassment."
 }

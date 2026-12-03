@@ -11,7 +11,7 @@ For what a policy is, where to get one (the RMC policy packs), and when to pre-b
 ```json
 {
   "name": "my-harassment-policy",
-  "base": "cope-b",
+  "base": "cope-b-a4b",
   "policyText": "Flag harassment.",
   "display": "Harassment policy"
 }
@@ -27,7 +27,7 @@ For what a policy is, where to get one (the RMC policy packs), and when to pre-b
 Response:
 
 ```json
-{ "id": "my-harassment-policy", "version": "1", "base": "cope-b", "display": "Harassment policy" }
+{ "id": "my-harassment-policy", "version": "1", "base": "cope-b-a4b", "display": "Harassment policy" }
 ```
 
 Re-authoring the same `name` increments the version. Classify against it by name, sending no `policy` (the policy is held server-side):
@@ -47,7 +47,7 @@ curl -s localhost:8900/v1/classify -H "Authorization: Bearer $TOKEN" \
 Returns the org's latest policies:
 
 ```json
-{ "policies": [ { "id": "my-harassment-policy", "version": "1", "base": "cope-b", "display": "Harassment policy" } ] }
+{ "policies": [ { "id": "my-harassment-policy", "version": "1", "base": "cope-b-a4b", "display": "Harassment policy" } ] }
 ```
 
 ## Delete a policy

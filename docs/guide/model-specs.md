@@ -54,10 +54,10 @@ A classifier fans out to one signal per label. Classifying returns a score for e
 ## Example: a BYOP (policy-steerable) base
 
 ```yaml
-name: cope-b
+name: cope-b-a4b
 version: "1"
 model:
-  id: zentropi/cope-b
+  id: zentropi-ai/cope-b-a4b
   runtime: ollama
   endpoint: http://localhost:11434
 format: chat

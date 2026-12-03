@@ -2,7 +2,9 @@
 # Like gpt-oss-safeguard, an org authors a policy against it (POST /v1/policies) to mint a
 # versioned custom model that appears as a signal; Osprey can also call it directly with
 # `policy` supplied at request time. The sibling open RMC CoPE model is CoPE-B-S1 (a System
-# One decision model served via the sidecar — see cope-b-s1.yaml).
+# One decision model with native batch scoring, format: systemone — see cope-b-s1.yaml).
+# Previously shipped as "cope-b": model specs persist as database rows, so existing
+# deployments keep resolving policies bound to the old name; only fresh seeds use this file.
 name: cope-b-a4b
 version: "1"
 model:
