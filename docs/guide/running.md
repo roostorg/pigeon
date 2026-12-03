@@ -60,6 +60,8 @@ Pigeon is configured entirely through environment variables. `.env.example` is t
 | `PIGEON_TOKENS_FILE` | (none) | Path to a JSON tokens file (for Docker secrets) instead of `PIGEON_TOKENS`. |
 | `PIGEON_SEED_MODELSPECS` | (none) | Set to `1` to import any missing YAML spec versions into existing orgs on startup. |
 | `PIGEON_MEDIA_MAX_BYTES` | `10000000` | Max bytes the `live` provider downloads from a classify `mediaUrl`. |
+| `PIGEON_SYSTEMONE_API_KEY` | (none) | Bearer token for System One backends (`format: systemone`). |
+| `PIGEON_SYSTEMONE_KEY_HOSTS` | known hosted backends | Comma-separated hosts allowed to receive the System One key. The key is never sent to other endpoints, so an org-registered spec cannot capture it. |
 
 In production, generate secrets with:
 
