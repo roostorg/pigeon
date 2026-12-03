@@ -48,7 +48,12 @@ Pigeon is configured entirely through environment variables. `.env.example` is t
 | `PIGEON_HOST` | `127.0.0.1` | Bind address. Containers should use `0.0.0.0`. |
 | `PIGEON_PORT` | `8900` | Bind port. |
 | `PIGEON_MODELSPECS_DIR` | `modelspecs` | Directory of model-spec YAML files. |
-| `PIGEON_DB_PATH` | `pigeon.db` | SQLite file for per-org policies and model-spec enablement. |
+| `PIGEON_DB_BACKEND` | `sqlite` | Storage backend: `sqlite` or `postgres`. |
+| `PIGEON_DB_PATH` | `pigeon.db` | SQLite file for per-org policies and model-spec enablement (`sqlite` backend). |
+| `PIGEON_DATABASE_URL` | (none) | `postgres://` connection URL. Required when `PIGEON_DB_BACKEND=postgres`. |
+| `PIGEON_DB_POOL_MIN` | `1` | Minimum Postgres pool connections. |
+| `PIGEON_DB_POOL_MAX` | `10` | Maximum Postgres pool connections. |
+| `PIGEON_DB_POOL_TIMEOUT` | `30.0` | Seconds to wait for a pooled connection. |
 | `PIGEON_MASTER_TOKEN` | `dev-master-token` (dev) | Token for the admin org/token APIs. Keep it secret. |
 | `PIGEON_TOKEN_PEPPER` | `dev-token-pepper` (dev) | Secret used when hashing bearer tokens. |
 | `PIGEON_TOKENS` | `{"dev-token":"dev-org"}` (dev) | Optional bootstrap JSON map of bearer token → org id, imported into an empty database only. |

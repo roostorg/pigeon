@@ -11,7 +11,15 @@ Lists the signals the org can use. Fixed-label classifiers fan out to one signal
 ```json
 {
   "modelspecs": [
-    { "id": "shieldgemma-2b", "modelId": "google/shieldgemma-2b", "labels": ["harassment", "hate", "sexual", "dangerous"], "...": "..." }
+    {
+      "id": "shieldgemma-2b",
+      "modelId": "google/shieldgemma-2b",
+      "labels": [
+        { "id": "harassment", "display": "harassment" },
+        { "id": "hate", "display": "hate" }
+      ],
+      "...": "..."
+    }
   ]
 }
 ```

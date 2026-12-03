@@ -21,7 +21,7 @@ A `POST /v1/classify` call flows through these stages:
 
 For `format: chat`, Pigeon builds the messages from the spec's [`prompt`](model-specs.md#schema):
 
-- `prompt.system` becomes the system message, if set.
+- `prompt.system` becomes the system message, if set. It takes the same placeholders as `prompt.user`, so a policy can ride in the system message.
 - `prompt.user` is the user message, with `{{content}}` replaced by the input text and `{{policy}}` by the effective policy.
 
 The caller never writes the prompt. A [BYOP](concepts.md#model-kinds) base takes the natural-language policy as `{{policy}}` and the content as `{{content}}`, which is what lets one base judge arbitrary policies.
@@ -41,7 +41,7 @@ This normalization lives in Pigeon (ported from Coop's model client), so the per
 
 ## Images
 
-A `mediaUrl` is handed to a classifier's provider call for image-capable classifiers. On the chat/BYOP path, image input currently returns `422` until the vision path lands. See [Model Specs](model-specs.md#multimodal-input).
+A `mediaUrl` is handed to a classifier's provider call for image-capable classifiers. On the chat/BYOP path, image-capable bases receive the image as a content part next to the policy framing; bases without `image` in `input_types` return `422`. See [Model Specs](model-specs.md#multimodal-input).
 
 ## Where the model actually runs
 

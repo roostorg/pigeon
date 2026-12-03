@@ -14,7 +14,8 @@ preferred-dark-theme = "roost"
 additional-css = ["theme/css/roost.css", "theme/css/roost-hljs.css", "theme/css/content.css"]
 additional-js = ["theme/js/share.js"]
 site-url = "/pigeon/latest/"
-edit-url-template = "https://github.com/roostorg/pigeon/edit/main/docs/{path}"
+# Docs live on `prototype` until it merges to main; keep edit links working.
+edit-url-template = "https://github.com/roostorg/pigeon/edit/prototype/docs/{path}"
 git-repository-url = "https://github.com/roostorg/pigeon"
 
 [output.html.print]

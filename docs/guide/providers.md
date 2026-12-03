@@ -41,4 +41,5 @@ Shieldstral can also be served OpenAI-compatible via vLLM (`vllm serve mistralai
 
 - The `local` provider runs one model instance sequentially; there is no batching or concurrency control.
 - The `live` provider calls LiteLLM directly; a LiteLLM-proxy adapter is a likely next step.
-- Image input on a BYOP model returns `422` until the vision path lands (see [Model Specs](model-specs.md)).
+- Specs with `serving: sidecar` score through an external `{policy, content} -> {score}` server at `model.endpoint` (the PolicyLM sidecar in `sidecars/policylm/` is the reference), so models with conflicting runtime requirements never share Pigeon's process.
+- Image input on the chat/BYOP path works for bases declaring `image` in `input_types`; other bases return `422` (see [Model Specs](model-specs.md#multimodal-input)). The `local` runtime is text-only.
