@@ -1,0 +1,32 @@
+INFO:     Started server process [10297]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8901 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52412 - "GET /health HTTP/1.1" 200 OK
+Loading weights:   0%|          | 0/458 [00:00<?, ?it/s]Loading weights: 100%|██████████| 458/458 [00:00<00:00, 6042.37it/s]
+INFO:     127.0.0.1:52416 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52420 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52438 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52440 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52436 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52441 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52442 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52444 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52445 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52443 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52521 - "GET /v1/usage HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52521 - "GET /v1/models/policylm/card HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /v1/usage HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52526 - "GET /v1/models/shieldstral/card HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52529 - "GET /v1/policies/ccf-tvec-policy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52529 - "GET /v1/policies/bot-ai-account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "GET /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "POST /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52530 - "GET /v1/policies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52593 - "GET /v1/policies HTTP/1.1" 200 OK

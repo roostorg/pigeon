@@ -13,7 +13,7 @@ A **model spec** is the YAML recipe that describes a single model to Pigeon: whe
 | `model.endpoint` | string | (none) | Base URL (chat) or full inference URL (classifier). Used by the `live` provider. |
 | `model_card_url` | string | (none) | Public model-card URL, surfaced by discovery for consumer UIs. |
 | `mode` | enum | `signal` | `signal` (a moderation signal) or `completion` (Osprey-only). |
-| `format` | enum | `chat` | `chat`, `chat-harmony`, or `classifier`. |
+| `format` | enum | `chat` | `chat`, `chat-harmony`, `classifier`, or `systemone` (System One decision models, which score many policies per call; see [batch scoring](../api/classify.md#batch-scoring-policies)). |
 | `policy_argument` | bool | `false` | `true` makes this a BYOP base that takes a policy. |
 | `serving` | enum | (none) | `sidecar` proxies scoring to an external server at `model.endpoint` speaking `{policy, content} -> {score}`, for models that cannot share Pigeon's process (e.g. PolicyLM's `transformers<5` pin). |
 | `input_types` | list | `[text]` | `text`, `image`, and/or `audio`. |

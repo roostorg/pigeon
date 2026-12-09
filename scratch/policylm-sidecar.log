@@ -1,0 +1,5 @@
+Fetching 19 files:   0%|          | 0/19 [00:00<?, ?it/s]Fetching 19 files: 100%|██████████| 19/19 [00:00<00:00, 2995.37it/s]
+loading musubilabs/policylm-1.7b without a revision uses its main branch, which moves with each release; pass revision= a release tag such as 'v1.2', or a commit sha, for stable scores
+PolicyLM musubilabs/policylm-1.7b loaded on mps; serving on :8910
+/Users/julietshen/ROOST/pigeon/scratch/serve_policylm.py:59: PolicyLMWarning: this policy is outside what the cutoffs were fitted on ('warm' has only a title, with no rule lines): check its decisions on labelled messages of your own before relying on them
+  r = _model.classify(content.strip(), _policy_from(policy_side))
