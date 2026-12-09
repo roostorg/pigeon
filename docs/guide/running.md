@@ -61,7 +61,7 @@ Pigeon is configured entirely through environment variables. `.env.example` is t
 | `PIGEON_SEED_MODELSPECS` | (none) | Set to `1` to import any missing YAML spec versions into existing orgs on startup. |
 | `PIGEON_MEDIA_MAX_BYTES` | `10000000` | Max bytes the `live` provider downloads from a classify `mediaUrl`. |
 | `PIGEON_SYSTEMONE_API_KEY` | (none) | Bearer token for System One backends (`format: systemone`). |
-| `PIGEON_SYSTEMONE_KEY_HOSTS` | known hosted backends | Comma-separated hosts allowed to receive the System One key. The key is never sent to other endpoints, so an org-registered spec cannot capture it. |
+| `PIGEON_SYSTEMONE_KEY_HOSTS` | `api.parasail.io,api.zentropi.ai` | Comma-separated hosts allowed to receive the System One key; setting it **replaces** the defaults (so re-list any hosted backend you still use). The key is sent only to these hosts, but treat every one as operator-trusted — a tenant-registered spec whose endpoint resolves to an allowlisted host can receive the key. |
 
 In production, generate secrets with:
 

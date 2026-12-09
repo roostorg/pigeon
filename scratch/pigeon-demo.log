@@ -1,0 +1,57 @@
+INFO:     Started server process [39686]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8901 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63907 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64398 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64399 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64400 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64401 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64402 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64403 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64404 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64407 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64408 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64409 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64410 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64398 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64399 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64400 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64401 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64411 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64412 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64413 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64414 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64402 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64403 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64404 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64407 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64408 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64409 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64410 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64398 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64399 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64400 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64401 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64415 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64416 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64417 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64418 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64419 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64420 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64421 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64422 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64423 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64424 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64425 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64426 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64427 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64428 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64429 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64430 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64431 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64432 - "POST /v1/classify HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [39686]
