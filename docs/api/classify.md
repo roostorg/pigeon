@@ -29,7 +29,7 @@ Score content with a model. Pigeon resolves the model spec, runs the configured 
 
 ## Batch scoring (`policies`)
 
-System One decision models (`format: systemone`, e.g. CoPE-B-S1) answer many typed policy questions in one forward pass. Send a `policies` map and get one result per id:
+System One decision models (`format: systemone`, e.g. CoPE-B-S1) answer many typed policy questions in one forward pass. Send a `policies` map and get one result for each question the model answers:
 
 ```json
 {
@@ -54,7 +54,7 @@ System One decision models (`format: systemone`, e.g. CoPE-B-S1) answer many typ
 }
 ```
 
-A single `policy` on a `systemone` model works too (one `verdict` question). `policies` on any other format returns `422`: fanning out N separate calls would cost the same as the caller doing it, so Pigeon refuses rather than hiding the cost. Questions the model does not answer are absent from `results`.
+A single `policy` on a `systemone` model works too (one `verdict` question). `policies` on any other format returns `422`: fanning out N separate calls would cost the same as the caller doing it, so Pigeon refuses rather than hiding the cost. Questions the model does not answer (or answers with an unusable value) are absent from `results`, so the response may be shorter than the request; a batch the model answers nothing for returns `422`.
 
 ## Response
 
