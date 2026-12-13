@@ -17,7 +17,16 @@ class StoreProtocol(Protocol):
 
     def get_org(self, org_id: str) -> Optional[dict]: ...
 
-    def create_api_token(self, org_id: str, name: str, token_hash: str) -> dict: ...
+    def create_api_token(
+        self,
+        org_id: str,
+        name: str,
+        token_hash: str,
+        *,
+        scopes: Optional[list[str]] = None,
+        description: Optional[str] = None,
+        expires_at: Optional[float] = None,
+    ) -> dict: ...
 
     def list_api_tokens(self, org_id: Optional[str] = None) -> list[dict]: ...
 
@@ -25,7 +34,24 @@ class StoreProtocol(Protocol):
 
     def resolve_api_token(self, token_hash: str) -> Optional[dict]: ...
 
+    def touch_api_token(self, token_id: str) -> None: ...
+
     def seed_tokens_from_map(self, tokens: dict[str, str], pepper: str = "") -> int: ...
+
+    def upsert_credential(
+        self,
+        org_id: str,
+        name: str,
+        ciphertext: str,
+        *,
+        description: Optional[str] = None,
+    ) -> dict: ...
+
+    def list_credentials(self, org_id: str) -> list[dict]: ...
+
+    def get_credential_ciphertext(self, org_id: str, name: str) -> Optional[str]: ...
+
+    def delete_credential(self, org_id: str, name: str) -> bool: ...
 
     def latest_policies(self, org_id: str) -> list[dict]: ...
 

@@ -4,7 +4,9 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .credentials import validate_credential_name, validate_credential_secret
 from .modelspecs import ModelSpec
+from .tokens import normalize_scopes
 from .urls import validate_inference_endpoint, validate_media_url
 
 # ---- Discover (GET /v1/modelspecs) ----
@@ -70,6 +72,13 @@ class ModelSpecEnable(BaseModel):
         if value is None or value == "":
             return None
         return validate_inference_endpoint(value)
+
+    @field_validator("credential_ref")
+    @classmethod
+    def _validate_credential_ref(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or value == "":
+            return None
+        return validate_credential_name(value)
 
 
 class ModelSpecImport(BaseModel):
@@ -163,3 +172,108 @@ class PolicyResponse(BaseModel):
     version: str
     base: str
     display: str
+
+
+# ---- Org-scoped upstream credentials (write-only secrets) ----
+
+
+class CredentialUpsert(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    secret: str
+    description: Optional[str] = Field(default=None, max_length=256)
+
+    @field_validator("name")
+    @classmethod
+    def _validate_name(cls, value: str) -> str:
+        return validate_credential_name(value)
+
+    @field_validator("secret")
+    @classmethod
+    def _validate_secret(cls, value: str) -> str:
+        return validate_credential_secret(value)
+
+    @field_validator("description")
+    @classmethod
+    def _validate_description(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and "\x00" in value:
+            raise ValueError("description must not contain null bytes")
+        return value
+
+
+class CredentialSummary(BaseModel):
+    name: str
+    description: Optional[str] = None
+    createdAt: float
+    updatedAt: float
+
+
+class CredentialsResponse(BaseModel):
+    credentials: list[CredentialSummary]
+
+
+# ---- Scoped API tokens & visibility ----
+
+
+class TokenCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=128)
+    scopes: Optional[list[str]] = None
+    description: Optional[str] = Field(default=None, max_length=256)
+    expiresAt: Optional[float] = None
+
+    @field_validator("name", "description")
+    @classmethod
+    def _reject_null_bytes(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and "\x00" in value:
+            raise ValueError("field must not contain null bytes")
+        return value
+
+    @field_validator("scopes")
+    @classmethod
+    def _validate_scopes(cls, value: Optional[list[str]]) -> Optional[list[str]]:
+        if value is None:
+            return None
+        return normalize_scopes(value)
+
+    @field_validator("expiresAt")
+    @classmethod
+    def _validate_expires_at(cls, value: Optional[float]) -> Optional[float]:
+        if value is not None and (value <= 0 or value != value or value == float("inf")):
+            raise ValueError("expiresAt must be a positive finite Unix timestamp")
+        return value
+
+
+class TokenSummary(BaseModel):
+    id: str
+    orgId: str
+    name: str
+    scopes: list[str]
+    description: Optional[str] = None
+    createdAt: float
+    expiresAt: Optional[float] = None
+    lastUsedAt: Optional[float] = None
+    revokedAt: Optional[float] = None
+
+
+class TokenCreatedResponse(BaseModel):
+    id: str
+    orgId: str
+    name: str
+    scopes: list[str]
+    description: Optional[str] = None
+    createdAt: float
+    expiresAt: Optional[float] = None
+    token: str
+
+
+class TokensResponse(BaseModel):
+    tokens: list[TokenSummary]
+
+
+class TokenMeResponse(BaseModel):
+    orgId: str
+    tokenId: str
+    scopes: list[str]

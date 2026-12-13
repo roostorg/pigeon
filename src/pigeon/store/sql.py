@@ -18,6 +18,7 @@ from sqlalchemy import (
     delete,
     func,
     inspect,
+    or_,
     select,
     text,
     update,
@@ -27,17 +28,21 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 
 from ..modelspecs import ModelSpec, load_modelspecs
+from ..tokens import normalize_scopes, parse_stored_scopes
 from .errors import DuplicateError
 from .migrations import current_revisions, run_migrations
 from .schema import (
     api_tokens,
     modelspec_versions,
+    org_credentials,
     org_model_bindings,
     orgs,
     policies,
 )
 
 _POLICY_VERSION_RETRIES = 8
+# Bounds last_used_at writes to one per token per interval instead of one per request.
+_TOKEN_TOUCH_INTERVAL_S = 60.0
 DEFAULT_POOL_MIN = 1
 DEFAULT_POOL_MAX = 10
 DEFAULT_POOL_TIMEOUT = 30.0
@@ -146,13 +151,33 @@ class SqlStore:
             row = conn.execute(stmt).mappings().first()
         return dict(row) if row else None
 
-    def create_api_token(self, org_id: str, name: str, token_hash: str) -> dict:
+    @staticmethod
+    def _token_dict(row) -> dict:
+        data = dict(row)
+        data["scopes"] = parse_stored_scopes(data.get("scopes"))
+        return data
+
+    def create_api_token(
+        self,
+        org_id: str,
+        name: str,
+        token_hash: str,
+        *,
+        scopes: Optional[list[str]] = None,
+        description: Optional[str] = None,
+        expires_at: Optional[float] = None,
+    ) -> dict:
+        normalized_scopes = normalize_scopes(scopes)
         row = {
             "id": str(uuid.uuid4()),
             "org_id": org_id,
             "name": name,
             "token_hash": token_hash,
+            "scopes": json.dumps(normalized_scopes),
+            "description": description,
             "created_at": time.time(),
+            "expires_at": expires_at,
+            "last_used_at": None,
             "revoked_at": None,
         }
         try:
@@ -160,20 +185,28 @@ class SqlStore:
                 conn.execute(api_tokens.insert().values(**row))
         except IntegrityError as exc:
             raise DuplicateError("token could not be created") from exc
-        return row
+        result = dict(row)
+        result["scopes"] = normalized_scopes
+        return result
 
     def list_api_tokens(self, org_id: Optional[str] = None) -> list[dict]:
         stmt = select(
             api_tokens.c.id,
             api_tokens.c.org_id,
             api_tokens.c.name,
+            api_tokens.c.scopes,
+            api_tokens.c.description,
             api_tokens.c.created_at,
+            api_tokens.c.expires_at,
+            api_tokens.c.last_used_at,
             api_tokens.c.revoked_at,
         ).order_by(api_tokens.c.created_at, api_tokens.c.id)
         if org_id is not None:
             stmt = stmt.where(api_tokens.c.org_id == org_id)
         with self._engine.connect() as conn:
-            return [dict(r) for r in conn.execute(stmt).mappings().all()]
+            return [
+                self._token_dict(r) for r in conn.execute(stmt).mappings().all()
+            ]
 
     def revoke_api_token(self, org_id: str, token_id: str) -> bool:
         stmt = (
@@ -192,15 +225,109 @@ class SqlStore:
             return result.rowcount > 0
 
     def resolve_api_token(self, token_hash: str) -> Optional[dict]:
+        now = time.time()
         stmt = select(api_tokens).where(
             and_(
                 api_tokens.c.token_hash == token_hash,
                 api_tokens.c.revoked_at.is_(None),
+                or_(
+                    api_tokens.c.expires_at.is_(None),
+                    api_tokens.c.expires_at > now,
+                ),
             )
         )
         with self._engine.connect() as conn:
             row = conn.execute(stmt).mappings().first()
-        return dict(row) if row else None
+        return self._token_dict(row) if row else None
+
+    def touch_api_token(self, token_id: str) -> None:
+        now = time.time()
+        stmt = (
+            update(api_tokens)
+            .where(
+                and_(
+                    api_tokens.c.id == token_id,
+                    or_(
+                        api_tokens.c.last_used_at.is_(None),
+                        api_tokens.c.last_used_at < now - _TOKEN_TOUCH_INTERVAL_S,
+                    ),
+                )
+            )
+            .values(last_used_at=now)
+        )
+        with self._engine.begin() as conn:
+            conn.execute(stmt)
+
+    def upsert_credential(
+        self,
+        org_id: str,
+        name: str,
+        ciphertext: str,
+        *,
+        description: Optional[str] = None,
+    ) -> dict:
+        now = time.time()
+        insert_stmt = self._dialect_insert(org_credentials).values(
+            org_id=org_id,
+            name=name,
+            ciphertext=ciphertext,
+            description=description,
+            created_at=now,
+            updated_at=now,
+        )
+        upsert_stmt = insert_stmt.on_conflict_do_update(
+            index_elements=["org_id", "name"],
+            set_={
+                "ciphertext": insert_stmt.excluded.ciphertext,
+                "description": insert_stmt.excluded.description,
+                "updated_at": now,
+            },
+        ).returning(
+            org_credentials.c.org_id,
+            org_credentials.c.name,
+            org_credentials.c.description,
+            org_credentials.c.created_at,
+            org_credentials.c.updated_at,
+        )
+        with self._engine.begin() as conn:
+            row = conn.execute(upsert_stmt).mappings().one()
+        return dict(row)
+
+    def list_credentials(self, org_id: str) -> list[dict]:
+        stmt = (
+            select(
+                org_credentials.c.org_id,
+                org_credentials.c.name,
+                org_credentials.c.description,
+                org_credentials.c.created_at,
+                org_credentials.c.updated_at,
+            )
+            .where(org_credentials.c.org_id == org_id)
+            .order_by(org_credentials.c.name)
+        )
+        with self._engine.connect() as conn:
+            return [dict(r) for r in conn.execute(stmt).mappings().all()]
+
+    def get_credential_ciphertext(self, org_id: str, name: str) -> Optional[str]:
+        stmt = select(org_credentials.c.ciphertext).where(
+            and_(
+                org_credentials.c.org_id == org_id,
+                org_credentials.c.name == name,
+            )
+        )
+        with self._engine.connect() as conn:
+            return conn.execute(stmt).scalar_one_or_none()
+
+    def delete_credential(self, org_id: str, name: str) -> bool:
+        stmt = delete(org_credentials).where(
+            and_(
+                org_credentials.c.org_id == org_id,
+                org_credentials.c.name == name,
+            )
+        )
+        with self._engine.begin() as conn:
+            result = conn.execute(stmt)
+            return result.rowcount > 0
 
     def seed_tokens_from_map(self, tokens: dict[str, str], pepper: str = "") -> int:
         from ..tokens import hash_token

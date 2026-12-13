@@ -34,12 +34,14 @@ def _looks_violating(content: Any) -> bool:
 class MockProvider:
     """Deterministic provider for local dev and tests. No network, no model."""
 
-    async def run_chat(self, mf: ModelSpec, messages: list[dict]) -> str:
+    async def run_chat(
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+    ) -> str:
         content = messages[-1]["content"] if messages else ""
         return "0.9" if _looks_violating(content) else "0.05"
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict]
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
     ) -> list[tuple[str, float]]:
         content = messages[-1]["content"] if messages else ""
         # Skew the yes/no logprobs so softmax lands near 0.9 / 0.1.
@@ -48,7 +50,12 @@ class MockProvider:
         return [("yes", -2.3), ("no", -0.05)]
 
     async def run_classifier(
-        self, mf: ModelSpec, *, text: Optional[str], media_url: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        media_url: Optional[str],
+        api_key: Optional[str] = None,
     ) -> Any:
         hit = _looks_violating(text)
         primary = mf.labels[0] if mf.labels else "verdict"
@@ -61,13 +68,23 @@ class MockProvider:
         ]
 
     async def run_policy_sidecar(
-        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        policy: Optional[str],
+        api_key: Optional[str] = None,
     ) -> float:
         # Same deterministic scoring as the other paths; no sidecar process needed.
         return 0.9 if _looks_violating(text) else 0.05
 
     async def run_system_one(
-        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+        self,
+        mf: ModelSpec,
+        *,
+        content: Optional[str],
+        policies: dict[str, str],
+        api_key: Optional[str] = None,
     ) -> dict[str, float]:
         score = 0.9 if _looks_violating(content) else 0.05
         return {pid: score for pid in policies}

@@ -10,8 +10,6 @@ from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import Connection, Engine, inspect, text
 
-from .schema import metadata
-
 ALEMBIC_SCRIPT_LOCATION = Path(__file__).resolve().parent / "alembic"
 BASELINE_REVISION = "20261206_200400"
 _PG_MIGRATION_LOCK_KEY = "pigeon_alembic_migrations"
@@ -135,6 +133,76 @@ def _migrate_sqlite_legacy_modelspecs_org_scope(conn: Connection) -> None:
     conn.execute(text("ALTER TABLE modelspec_versions_v2 RENAME TO modelspec_versions"))
 
 
+def _ensure_baseline_tables(conn: Connection) -> None:
+    """Create any missing baseline tables matching BASELINE_REVISION (20261206_200400)."""
+    existing = set(inspect(conn).get_table_names())
+    if "api_tokens" not in existing:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE api_tokens (
+                    id TEXT PRIMARY KEY,
+                    org_id TEXT NOT NULL REFERENCES orgs(id),
+                    name TEXT NOT NULL,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    revoked_at DOUBLE PRECISION
+                )
+                """
+            )
+        )
+    if "policies" not in existing:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE policies (
+                    org_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    base TEXT NOT NULL,
+                    base_version TEXT,
+                    policy_text TEXT NOT NULL,
+                    display TEXT NOT NULL,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    PRIMARY KEY (org_id, name, version)
+                )
+                """
+            )
+        )
+    if "modelspec_versions" not in existing:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE modelspec_versions (
+                    org_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    version TEXT NOT NULL,
+                    spec_json TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    PRIMARY KEY (org_id, name, version)
+                )
+                """
+            )
+        )
+    if "org_model_bindings" not in existing:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE org_model_bindings (
+                    org_id TEXT NOT NULL,
+                    model_name TEXT NOT NULL,
+                    spec_version TEXT NOT NULL,
+                    endpoint TEXT,
+                    credential_ref TEXT,
+                    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+                    PRIMARY KEY (org_id, model_name)
+                )
+                """
+            )
+        )
+
+
 def _adopt_pre_alembic_database(conn: Connection, cfg: Config) -> None:
     """Stamp an existing pre-Alembic database at the baseline revision."""
     inspector = inspect(conn)
@@ -150,8 +218,9 @@ def _adopt_pre_alembic_database(conn: Connection, cfg: Config) -> None:
     if conn.dialect.name == "sqlite":
         _migrate_sqlite_legacy_modelspecs_org_scope(conn)
 
-    # Stamping skips the baseline's DDL, so create any tables older databases lack.
-    metadata.create_all(conn, checkfirst=True)
+    # Stamping skips the baseline's DDL, so create any baseline tables older DBs lack,
+    # leaving post-baseline tables/columns for `command.upgrade(cfg, "head")`.
+    _ensure_baseline_tables(conn)
     command.stamp(cfg, BASELINE_REVISION)
 
 

@@ -15,6 +15,7 @@ class Resolved:
     modelspec: ModelSpec
     version: str
     bound_policy: Optional[str]
+    credential_ref: Optional[str] = None
 
 
 def _titlecase(label: str) -> str:
@@ -132,7 +133,10 @@ class Registry:
                 base = base.model_copy(deep=True)
                 base.model.endpoint = binding["endpoint"]
             return Resolved(
-                modelspec=base, version=str(pol["version"]), bound_policy=pol["policy_text"]
+                modelspec=base,
+                version=str(pol["version"]),
+                bound_policy=pol["policy_text"],
+                credential_ref=binding.get("credential_ref") if binding else None,
             )
 
         binding = self.store.get_binding(org_id, name)
@@ -146,4 +150,9 @@ class Registry:
         if binding and binding.get("endpoint"):
             mf = mf.model_copy(deep=True)
             mf.model.endpoint = binding["endpoint"]
-        return Resolved(modelspec=mf, version=mf.version, bound_policy=None)
+        return Resolved(
+            modelspec=mf,
+            version=mf.version,
+            bound_policy=None,
+            credential_ref=binding.get("credential_ref") if binding else None,
+        )

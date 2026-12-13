@@ -18,6 +18,7 @@ DEFAULT_DB_POOL_MAX = 10
 DEFAULT_DB_POOL_TIMEOUT = 30.0
 DEFAULT_DEV_MASTER_TOKEN = "dev-master-token"
 DEFAULT_DEV_TOKEN_PEPPER = "dev-token-pepper"
+DEFAULT_DEV_CREDENTIAL_KEY = "dev-credential-key"
 
 
 def _positive_int_env(name: str, default: int) -> int:
@@ -62,6 +63,7 @@ class Settings:
     db_pool_min: int = DEFAULT_DB_POOL_MIN
     db_pool_max: int = DEFAULT_DB_POOL_MAX
     db_pool_timeout: float = DEFAULT_DB_POOL_TIMEOUT
+    credential_key: str = ""
 
     def __post_init__(self) -> None:
         if self.environment not in ENVIRONMENTS:
@@ -113,6 +115,15 @@ class Settings:
                 raise ValueError(
                     f"PIGEON_TOKEN_PEPPER may not be the default '{DEFAULT_DEV_TOKEN_PEPPER}'"
                 )
+            if self.credential_key:
+                if self.credential_key == DEFAULT_DEV_CREDENTIAL_KEY:
+                    raise ValueError(
+                        f"PIGEON_CREDENTIAL_KEY may not be the default '{DEFAULT_DEV_CREDENTIAL_KEY}'"
+                    )
+                if len(self.credential_key) < MIN_PRODUCTION_TOKEN_LENGTH:
+                    raise ValueError(
+                        f"PIGEON_CREDENTIAL_KEY must be at least {MIN_PRODUCTION_TOKEN_LENGTH} characters"
+                    )
             for token, org in self.bootstrap_tokens.items():
                 if token == DEFAULT_DEV_TOKEN:
                     raise ValueError(
@@ -181,5 +192,9 @@ class Settings:
             db_pool_max=_positive_int_env("PIGEON_DB_POOL_MAX", DEFAULT_DB_POOL_MAX),
             db_pool_timeout=_positive_float_env(
                 "PIGEON_DB_POOL_TIMEOUT", DEFAULT_DB_POOL_TIMEOUT
+            ),
+            credential_key=os.environ.get(
+                "PIGEON_CREDENTIAL_KEY",
+                DEFAULT_DEV_CREDENTIAL_KEY if environment == "development" else "",
             ),
         )

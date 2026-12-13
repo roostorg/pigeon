@@ -4,6 +4,7 @@ import json
 import re
 from typing import Optional
 
+from .credentials import CredentialCipher
 from .modelspecs import ModelSpec
 from .parsing import (
     parse_chat_verdict,
@@ -105,12 +106,28 @@ async def classify(
     provider: ProviderClient,
     context: Optional[ClassifyContext] = None,
     policies: Optional[dict[str, str]] = None,
+    credential_cipher: Optional[CredentialCipher] = None,
 ) -> tuple[str, list[ClassifyResult]]:
     """Resolve a model reference and return (resolved_version, normalized results)."""
     resolved = registry.resolve(org_id, model_ref)
     mf = resolved.modelspec
     effective_policy = resolved.bound_policy if resolved.bound_policy is not None else policy
     text = _merge_thread_context(text, context)
+
+    api_key: Optional[str] = None
+    if resolved.credential_ref is not None:
+        if credential_cipher is None:
+            raise ValueError(
+                "credential store is not configured (set PIGEON_CREDENTIAL_KEY)"
+            )
+        ciphertext = registry.store.get_credential_ciphertext(
+            org_id, resolved.credential_ref
+        )
+        if ciphertext is None:
+            raise ValueError(
+                f"bound credential '{resolved.credential_ref}' not found for organization"
+            )
+        api_key = credential_cipher.decrypt(org_id, resolved.credential_ref, ciphertext)
 
     if mf.format == "systemone":
         if media_url is not None and "image" not in mf.input_types:
@@ -125,7 +142,9 @@ async def classify(
         # System One is batch-native: one request scores every question in one pass.
         # A single `policy` is just a one-question batch keyed "verdict".
         questions = policies if policies is not None else {"verdict": effective_policy or ""}
-        scores = await provider.run_system_one(mf, content=text, policies=questions)
+        scores = await provider.run_system_one(
+            mf, content=text, policies=questions, api_key=api_key
+        )
         results = [
             ClassifyResult(label=qid, score=scores[qid])
             for qid in questions
@@ -144,7 +163,9 @@ async def classify(
         )
 
     if mf.format == "classifier":
-        raw = await provider.run_classifier(mf, text=text, media_url=media_url)
+        raw = await provider.run_classifier(
+            mf, text=text, media_url=media_url, api_key=api_key
+        )
         scores = _apply_classifier_parser(mf, raw)
         wanted = mf.labels or list(scores.keys())
         results = [
@@ -162,16 +183,18 @@ async def classify(
         if mf.serving == "sidecar":
             label = mf.labels[0] if mf.labels else "verdict"
             score = await provider.run_policy_sidecar(
-                mf, text=text, policy=effective_policy
+                mf, text=text, policy=effective_policy, api_key=api_key
             )
             return resolved.version, [ClassifyResult(label=label, score=score)]
         messages = build_prompt(mf, text=text, policy=effective_policy, media_url=media_url)
         if mf.parser.type == "logprob_yesno":
-            top_logprobs = await provider.run_chat_top_logprobs(mf, messages)
+            top_logprobs = await provider.run_chat_top_logprobs(
+                mf, messages, api_key=api_key
+            )
             label = mf.labels[0] if mf.labels else "verdict"
             scores = {label: score_from_yesno_logprobs(top_logprobs)}
         else:
-            content = await provider.run_chat(mf, messages)
+            content = await provider.run_chat(mf, messages, api_key=api_key)
             scores = _apply_chat_parser(mf, content)
         results = [ClassifyResult(label=lbl, score=score) for lbl, score in scores.items()]
 

@@ -170,7 +170,7 @@ class TransformersProvider:
         return entry
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict]
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
     ) -> list[tuple[str, float]]:
         import torch
 
@@ -200,30 +200,51 @@ class TransformersProvider:
         # score_from_yesno_logprobs applies softmax over these two values.
         return [("yes", z_yes), ("no", z_no)]
 
-    async def run_chat(self, mf: ModelSpec, messages: list[dict]) -> str:
+    async def run_chat(
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+    ) -> str:
         raise NotImplementedError(
             "TransformersProvider is scored via first-token logprobs; use parser "
             "type 'logprob_yesno'."
         )
 
     async def run_classifier(
-        self, mf: ModelSpec, *, text: Optional[str], media_url: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        media_url: Optional[str],
+        api_key: Optional[str] = None,
     ) -> Any:
         raise NotImplementedError(
             "TransformersProvider does not serve HF classifier endpoints."
         )
 
     async def run_policy_sidecar(
-        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        policy: Optional[str],
+        api_key: Optional[str] = None,
     ) -> float:
         # Shares the live provider's sidecar helper so one local Pigeon can serve both
         # in-process Shieldstral (images) and a serving=sidecar text model at once.
         return await score_policy_via_sidecar(
-            mf, text=text, policy=policy, transport=self._sidecar_transport
+            mf,
+            text=text,
+            policy=policy,
+            transport=self._sidecar_transport,
+            api_key=api_key,
         )
 
     async def run_system_one(
-        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+        self,
+        mf: ModelSpec,
+        *,
+        content: Optional[str],
+        policies: dict[str, str],
+        api_key: Optional[str] = None,
     ) -> dict[str, float]:
         raise NotImplementedError(
             "TransformersProvider does not call remote System One endpoints; use the live provider."
