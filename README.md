@@ -74,10 +74,14 @@ service on every push and PR to `main`/`prototype`, so the Postgres path is cove
 
 The database is the runtime source of truth for model specs, and the catalog is **per org**.
 Default backend is SQLite (`PIGEON_DB_PATH`). Set `PIGEON_DB_BACKEND=postgres` and
-`PIGEON_DATABASE_URL` (or only the URL) for PostgreSQL. Postgres uses a connection pool
-(`PIGEON_DB_POOL_MIN` / `PIGEON_DB_POOL_MAX` / `PIGEON_DB_POOL_TIMEOUT`, defaults 1 / 10 / 30s) and applies packaged SQL
-migrations (`src/pigeon/store/migrations/postgres/YYYYMMDD_HHMMSS_name.sql`) tracked in
-`schema_migrations` on startup under an advisory lock. YAML files in
+`PIGEON_DATABASE_URL` (or only the URL) for PostgreSQL. Both backends share one SQLAlchemy Core
+schema (`src/pigeon/store/schema.py`) and store (`src/pigeon/store/sql.py`). Postgres uses a
+connection pool (`PIGEON_DB_POOL_MIN` / `PIGEON_DB_POOL_MAX` / `PIGEON_DB_POOL_TIMEOUT`,
+defaults 1 / 10 / 30s). Alembic migrations (`src/pigeon/store/alembic/versions/`) are applied
+on startup, under an advisory lock on Postgres; databases created before Alembic are stamped
+at the baseline revision. After changing `schema.py`, generate a migration with
+`uv run alembic revision --autogenerate -m "..."` (the CLI reads `PIGEON_DATABASE_URL` or
+`PIGEON_DB_PATH`); the test suite fails if the schema and migrations drift. YAML files in
 `PIGEON_MODELSPECS_DIR` are imported into an org the first time it needs a catalog
 (org create / bootstrap). Set `PIGEON_SEED_MODELSPECS=1` to import any missing YAML
 versions into each existing org later; existing `(org, name, version)` rows are immutable.

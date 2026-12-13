@@ -6,6 +6,7 @@ import pytest
 
 from pigeon.modelspecs import ModelSpec
 from pigeon.store import DuplicateError, Store
+from pigeon.store.schema import orgs
 
 from .conftest import MODELSPECS_DIR
 
@@ -126,7 +127,12 @@ def test_legacy_global_catalog_stashed_until_org_exists(tmp_path):
     conn.execute(
         "INSERT INTO modelspec_versions (name, version, spec_json, source, created_at) "
         "VALUES (?, ?, ?, ?, ?)",
-        ("legacy-demo", "1", demo_spec.model_dump_json(), "api", 1.0),
+        ("legacy-demo", "2", demo_spec.model_copy(update={"version": "2"}).model_dump_json(), "api", 20.0),
+    )
+    conn.execute(
+        "INSERT INTO modelspec_versions (name, version, spec_json, source, created_at) "
+        "VALUES (?, ?, ?, ?, ?)",
+        ("legacy-demo", "1", demo_spec.model_dump_json(), "api", 10.0),
     )
     conn.commit()
     conn.close()
@@ -135,15 +141,22 @@ def test_legacy_global_catalog_stashed_until_org_exists(tmp_path):
     assert store.get_modelspec("new-org", "legacy-demo", "1") is None
     store.create_org("new-org", "New Org")
     assert store.get_modelspec("new-org", "legacy-demo", "1") is not None
+    # Stash order is v2 then v1; original timestamps must keep v2 as latest.
+    latest = store.get_modelspec("new-org", "legacy-demo")
+    assert latest is not None
+    assert latest.version == "2"
+    # Tables the legacy database never had are created during adoption.
+    assert store.list_api_tokens("new-org") == []
+    assert store.get_policy("new-org", "missing") is None
+    assert store.enabled_bindings("new-org") == []
 
 
 def test_upsert_policy_seeds_catalog_for_org_without_specs(tmp_path):
     store = Store(tmp_path / "p.db", seed_dir=MODELSPECS_DIR)
-    store._conn.execute(
-        "INSERT INTO orgs (id, display_name, created_at) VALUES (?, ?, ?)",
-        ("orphan", "Orphan", 1.0),
-    )
-    store._conn.commit()
+    with store.engine.begin() as conn:
+        conn.execute(
+            orgs.insert().values(id="orphan", display_name="Orphan", created_at=1.0)
+        )
     assert store.modelspec_versions("orphan") == []
     store.upsert_policy("orphan", "pol", "cope-b-a4b", "Flag it.", "Policy")
     assert store.get_policy("orphan", "pol") is not None

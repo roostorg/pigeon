@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional
 
 from .errors import DuplicateError
 from .protocol import StoreProtocol
-from .sqlite import SqliteStore
+from .sql import (
+    DEFAULT_POOL_MAX,
+    DEFAULT_POOL_MIN,
+    DEFAULT_POOL_TIMEOUT,
+    PostgresStore,
+    SqliteStore,
+)
 
 # Back-compat alias used across the codebase and tests.
 Store = SqliteStore
@@ -27,9 +33,9 @@ def create_store(
     database_url: Optional[str] = None,
     seed_dir: Optional[Path] = None,
     seed: bool = True,
-    pool_min: int = 1,
-    pool_max: int = 10,
-    pool_timeout: float = 30.0,
+    pool_min: int = DEFAULT_POOL_MIN,
+    pool_max: int = DEFAULT_POOL_MAX,
+    pool_timeout: float = DEFAULT_POOL_TIMEOUT,
 ) -> StoreProtocol:
     """Build the configured store implementation."""
     if backend == "sqlite":
@@ -39,8 +45,6 @@ def create_store(
     if backend == "postgres":
         if not database_url:
             raise ValueError("database_url is required when backend is postgres")
-        from .postgres import PostgresStore
-
         return PostgresStore(
             database_url,
             seed_dir=seed_dir,
@@ -50,11 +54,3 @@ def create_store(
             pool_timeout=pool_timeout,
         )
     raise ValueError(f"unsupported store backend '{backend}'")
-
-
-def __getattr__(name: str):
-    if name == "PostgresStore":
-        from .postgres import PostgresStore
-
-        return PostgresStore
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
