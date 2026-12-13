@@ -1,0 +1,112 @@
+.env.example
+  s_ac6216cbfd8a06::t_a3ef2a9fcce329 44-46
+docs/guide/running.md
+  s_890d7aee39e728::t_0e9fb861fc467d 60
+src/pigeon/main.py
+  s_ac6216cbfd8a06::t_208195cb64f356 10
+  s_ac6216cbfd8a06::t_00ea30520bd6f8 51-54,63-71
+src/pigeon/providers/transformers_provider.py
+  s_ac6216cbfd8a06::t_a457bc433c75e7 203-205,212-217,224-229,234-238,242-247
+  s_ac6216cbfd8a06::t_3050baa1657d6b 173
+src/pigeon/providers/sidecar.py
+  s_ac6216cbfd8a06::t_643edb5b64b539 20,33,38
+src/pigeon/tokens.py
+  s_890d7aee39e728::t_9510e5caa9b002 56-59,70-78
+  s_ac6216cbfd8a06::t_872de91cc52c24 5-21,30-55,60-69
+src/pigeon/classify.py
+  s_ac6216cbfd8a06::t_1d84921d7e0640 7
+  s_ac6216cbfd8a06::t_92725bcc35b9d0 109,117-131,145-147,166-168,186,191-193,197
+tests/test_postgres_store.py
+  s_ac6216cbfd8a06::t_9340c0492f85d8 255-287
+docs/guide/authentication.md
+  s_890d7aee39e728::t_7c4feb481f5d3f 87
+  s_890d7aee39e728::t_b25f1ccf57c19e 52-86
+src/pigeon/api.py
+  s_890d7aee39e728::t_e3d3b1283cef4c 351,353-362
+  s_890d7aee39e728::t_7f6c3c4d852fa9 137,139,141-143
+  s_890d7aee39e728::t_d31b4955014b97 35
+  s_890d7aee39e728::t_ba3ff548ea445c 326-337
+  s_ac6216cbfd8a06::t_998ecaf16a469c 4,11-12,18-23,28-32,40-62,64-68,72-76,81-104,110-112,116-118,124-125,135-136,140,144-148,159-160,178-182,192-193,206,210-214,221-223,237-238,256-259,264-295,306-325,338-350,352,363-367,389-398,401,403-407,410-412,414
+  s_890d7aee39e728::t_48b81e8f20f6f0 296-305
+src/pigeon/credentials.py
+  s_ac6216cbfd8a06::t_a43838f73d8a83 30
+  s_ac6216cbfd8a06::t_350ea4a8d0d912 1-29,31-85
+src/pigeon/auth.py
+  s_890d7aee39e728::t_dd1d2e1a5f655a 20
+  s_890d7aee39e728::t_4ca5bff6836d7c 42
+  s_ac6216cbfd8a06::t_9f6c340b7e313e 11,19,36-41,43,48,51-55
+src/pigeon/store/sql.py
+  s_ac6216cbfd8a06::t_667bf0764b1426 154-170,176-177,179-180,188-190,197-198,200-201,207-209,228,233-236,241-243,245-246,257-330
+  s_ac6216cbfd8a06::t_5c4aa6b5a377c8 21,31,37
+  s_890d7aee39e728::t_375e80b4900848 244,247-256
+  s_890d7aee39e728::t_a62227d508aeb9 44-45
+src/pigeon/registry.py
+  s_ac6216cbfd8a06::t_17b34c91acddcf 136-139,153-158
+  s_ac6216cbfd8a06::t_8f7a7d4c3fb431 18
+src/pigeon/providers/mock.py
+  s_ac6216cbfd8a06::t_17bfa9ab2f8916 37-39,44,53-58,71-76,82-87
+pyproject.toml
+  s_ac6216cbfd8a06::t_83fd392afb9072 17
+src/pigeon/providers/base.py
+  s_ac6216cbfd8a06::t_9a945442991f9f 11-13,18,25-30,36-41,48-53
+src/pigeon/store/schema.py
+  s_ac6216cbfd8a06::t_9cfa9b06a93894 34-35,37-38,42-50
+  s_ac6216cbfd8a06::t_94298759b7270d 51-52
+src/pigeon/store/alembic/versions/20261212_203000_credentials_and_token_scopes.py
+  s_ac6216cbfd8a06::t_259974e2b4464c 1-46
+src/pigeon/store/migrations.py
+  s_ac6216cbfd8a06::t_810fe89ae61581 136-205,221-223
+tests/test_settings.py
+  s_ac6216cbfd8a06::t_416cafb69f2097 68-83
+  s_ac6216cbfd8a06::t_67c2f4547faa01 6,19
+tests/test_credentials.py
+  s_890d7aee39e728::t_e5a6cd584c4299 168-195
+  s_ac6216cbfd8a06::t_e966535e8fc460 53-60
+  s_890d7aee39e728::t_34038c33a0795f 162-166
+  s_ac6216cbfd8a06::t_f865d98ac82fd4 1-3,5-52,61-161,167,196-286
+  s_890d7aee39e728::t_b3771ad7fa3a8f 4
+src/pigeon/store/protocol.py
+  s_ac6216cbfd8a06::t_9eca79239969b2 20-29,37-38,41-54
+  s_ac6216cbfd8a06::t_32172121fa2b0c 55
+src/pigeon/settings.py
+  s_ac6216cbfd8a06::t_8395a543cd2b10 196-199
+  s_ac6216cbfd8a06::t_d6b1800ac49fec 21
+  s_ac6216cbfd8a06::t_55652fda6ddab9 118-126
+  s_ac6216cbfd8a06::t_a66fa272f3bbd7 66
+src/pigeon/schemas.py
+  s_ac6216cbfd8a06::t_25e003df1786b7 76-82
+  s_ac6216cbfd8a06::t_462792c77afc2d 7,9
+  s_ac6216cbfd8a06::t_2b14fa1cb3e9a1 175-279
+src/pigeon/providers/litellm_provider.py
+  s_ac6216cbfd8a06::t_827be67ff5df84 67-69,80-81,86,101-102,108-113,121-124,140-141,145-147,152-157,165,169-174,194-201
+tests/test_token_scopes.py
+  s_890d7aee39e728::t_4cc8c08b9e93ad 142-166
+  s_ac6216cbfd8a06::t_657c9536d3f05c 1-130,136-141,167-183
+  s_890d7aee39e728::t_59ddd4220f5069 131-135
+uv.lock
+  s_ac6216cbfd8a06::t_d273ceb0fa2828 219-268,365-422,1420,1448,1680-1688
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3370c7acdef6084e0ef11c8245413092d1f1d4cd",
+  "prompts": {},
+  "sessions": {
+    "s_890d7aee39e728": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e2e250cf-8253-4539-b39d-9c3b3e7a5566",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    },
+    "s_ac6216cbfd8a06": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "179dd0fd-e408-405d-af3b-1c26e1426927",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
