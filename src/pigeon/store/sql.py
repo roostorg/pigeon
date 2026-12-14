@@ -38,6 +38,7 @@ from .schema import (
     org_model_bindings,
     orgs,
     policies,
+    ui_sessions,
 )
 
 _POLICY_VERSION_RETRIES = 8
@@ -325,6 +326,87 @@ class SqlStore:
                 org_credentials.c.name == name,
             )
         )
+        with self._engine.begin() as conn:
+            result = conn.execute(stmt)
+            return result.rowcount > 0
+
+    def create_ui_session(
+        self,
+        session_hash: str,
+        *,
+        kind: str,
+        org_id: Optional[str] = None,
+        token_id: Optional[str] = None,
+        expires_at: float,
+    ) -> dict:
+        now = time.time()
+        row = {
+            "session_hash": session_hash,
+            "kind": kind,
+            "org_id": org_id,
+            "token_id": token_id,
+            "created_at": now,
+            "expires_at": expires_at,
+        }
+        with self._engine.begin() as conn:
+            # Prune expired sessions opportunistically.
+            conn.execute(delete(ui_sessions).where(ui_sessions.c.expires_at <= now))
+            conn.execute(ui_sessions.insert().values(**row))
+        return row
+
+    def resolve_ui_session(self, session_hash: str) -> Optional[dict]:
+        now = time.time()
+        stmt = select(ui_sessions).where(
+            and_(
+                ui_sessions.c.session_hash == session_hash,
+                ui_sessions.c.expires_at > now,
+            )
+        )
+        with self._engine.connect() as conn:
+            sess = conn.execute(stmt).mappings().first()
+            if sess is None:
+                return None
+            data = dict(sess)
+            if data["kind"] == "master":
+                data["scopes"] = []
+                return data
+            if not data.get("token_id"):
+                return None
+            tok_stmt = select(api_tokens).where(
+                and_(
+                    api_tokens.c.id == data["token_id"],
+                    api_tokens.c.org_id == data["org_id"],
+                    api_tokens.c.revoked_at.is_(None),
+                    or_(
+                        api_tokens.c.expires_at.is_(None),
+                        api_tokens.c.expires_at > now,
+                    ),
+                )
+            )
+            tok = conn.execute(tok_stmt).mappings().first()
+            if tok is None:
+                return None
+            data["scopes"] = parse_stored_scopes(tok["scopes"])
+            data["token_expires_at"] = tok["expires_at"]
+            return data
+
+    def set_ui_session_org(self, session_hash: str, org_id: Optional[str]) -> bool:
+        stmt = (
+            update(ui_sessions)
+            .where(
+                and_(
+                    ui_sessions.c.session_hash == session_hash,
+                    ui_sessions.c.kind == "master",
+                )
+            )
+            .values(org_id=org_id)
+        )
+        with self._engine.begin() as conn:
+            result = conn.execute(stmt)
+            return result.rowcount > 0
+
+    def delete_ui_session(self, session_hash: str) -> bool:
+        stmt = delete(ui_sessions).where(ui_sessions.c.session_hash == session_hash)
         with self._engine.begin() as conn:
             result = conn.execute(stmt)
             return result.rowcount > 0

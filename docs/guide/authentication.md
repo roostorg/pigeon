@@ -56,7 +56,7 @@ Tokens carry scopes. A token created without `scopes` (and every token created b
 
 | Scope | Grants |
 | --- | --- |
-| `classify` | `POST /v1/classify` and listing models |
+| `classify` | `POST /v1/classify` and listing models (without endpoint or credential bindings) |
 | `models:read` / `models:write` | Read or register, import, and enable model specs |
 | `policies:read` / `policies:write` | Read or create and delete policies |
 | `credentials:manage` | Store, list, and delete upstream credentials, and bind them to models |

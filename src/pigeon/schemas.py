@@ -42,6 +42,7 @@ class ModelCatalogEntry(BaseModel):
 
     id: str
     version: str
+    versions: list[str] = Field(default_factory=list)
     kind: Literal["classifier", "byop", "completion"]
     # Underlying model id from the modelspec (provider-specific).
     modelId: str
@@ -50,6 +51,8 @@ class ModelCatalogEntry(BaseModel):
     runtime: str
     inputTypes: list[str]
     enabled: bool
+    endpoint: Optional[str] = None
+    credentialRef: Optional[str] = None
     labels: list[str] = Field(default_factory=list)
 
 
@@ -277,3 +280,25 @@ class TokenMeResponse(BaseModel):
     orgId: str
     tokenId: str
     scopes: list[str]
+
+
+# ---- Admin UI HttpOnly Cookie Session ----
+
+
+class SessionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=1, max_length=512)
+
+
+class SessionOrgSwitch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    orgId: Optional[str] = Field(default=None, max_length=128)
+
+
+class SessionResponse(BaseModel):
+    kind: Literal["master", "org"]
+    orgId: Optional[str] = None
+    tokenId: Optional[str] = None
+    scopes: list[str] = Field(default_factory=list)
