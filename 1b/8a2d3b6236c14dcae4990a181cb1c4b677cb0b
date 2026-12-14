@@ -1,0 +1,40 @@
+README.md
+  s_3f30229ff4e47b::t_2e4062d4a132ed 1-5
+ui/src/vite-env.d.ts
+  s_3f30229ff4e47b::t_91c753bcfb5480 1
+ui/src/assets/pigeon_logo.svg
+  s_3f30229ff4e47b::t_85a58785d75124 1-9
+ui/src/assets/pigeon_icon.svg
+  s_3f30229ff4e47b::t_108ff5234ddf55 1,4
+  s_3f30229ff4e47b::t_cdb7dad6eff37b 2-3
+ui/index.html
+  s_3f30229ff4e47b::t_c3bdfa787aec69 6
+ui/src/pages/LoginPage.tsx
+  s_3f30229ff4e47b::t_1860dcb1b013f2 45
+  s_3f30229ff4e47b::t_42a896263dba73 13
+ui/src/App.tsx
+  s_3f30229ff4e47b::t_9e7aadb5f7f88f 12
+  s_3f30229ff4e47b::t_fc34bd0a8a3352 118-119
+docs/theme/images/logo-light.svg
+  s_3f30229ff4e47b::t_0275bb38e1afff 1-9
+docs/theme/images/logo.svg
+  s_3f30229ff4e47b::t_af376d5a070196 1-9
+docs/theme/favicon.svg
+  s_3f30229ff4e47b::t_43b1521e79421e 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b8a2d3b6236c14dcae4990a181cb1c4b677cb0b",
+  "prompts": {},
+  "sessions": {
+    "s_3f30229ff4e47b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b6280b35-b09a-4d02-b6ee-6f4ea15dbee1",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
