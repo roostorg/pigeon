@@ -9,6 +9,7 @@ import {
   LogOut,
   X,
 } from 'lucide-react';
+import pigeonLogo from '@/assets/pigeon_logo.svg';
 import {
   api,
   ApiError,
@@ -114,10 +115,8 @@ export function App() {
     <div className="min-h-screen bg-slate-50 flex">
       <aside className="sticky top-0 h-screen w-60 shrink-0 border-r bg-white flex flex-col justify-between p-4 overflow-y-auto">
         <div className="space-y-6">
-          <div className="px-2 space-y-1.5">
-            <div className="text-lg font-bold tracking-tight text-slate-900">
-              Pigeon
-            </div>
+          <div className="px-2 space-y-2">
+            <img src={pigeonLogo} alt="Pigeon" className="h-8 w-auto" />
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="secondary" size="sm">
                 {session.kind === 'master' ? 'Master Admin' : session.orgId}

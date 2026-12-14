@@ -13,6 +13,29 @@ export interface PolicyItem {
   policyText?: string;
 }
 
+export interface ModelSpecCreatePayload {
+  name: string;
+  version: string;
+  model: {
+    id: string;
+    runtime: 'endpoint' | 'vllm' | 'ollama' | 'hf-inference';
+    endpoint?: string | null;
+  };
+  format: 'chat' | 'chat-harmony' | 'classifier' | 'systemone';
+  policy_argument: boolean;
+  input_types: Array<'text' | 'image' | 'audio'>;
+  prompt?: {
+    system?: string | null;
+    user: string;
+  };
+  parser: {
+    type: 'verdict' | 'classifier' | 'json' | 'logprob_yesno';
+    response_path?: string | null;
+  };
+  labels: string[];
+  model_card_url?: string | null;
+}
+
 export interface ModelCatalogItem {
   id: string;
   version: string;
@@ -170,6 +193,17 @@ export const api = {
         body: JSON.stringify(body),
       },
     ),
+  registerModelSpec: (body: ModelSpecCreatePayload) =>
+    request<ModelSpecCreatePayload>('/v1/modelspecs', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  getModelSpec: (name: string, version?: string) => {
+    const qs = version ? `?version=${encodeURIComponent(version)}` : '';
+    return request<ModelSpecCreatePayload>(
+      `/v1/modelspecs/${encodeURIComponent(name)}${qs}`,
+    );
+  },
   importModelSpecs: (body: { text: string; dry_run?: boolean }) =>
     request<{ count: number; dry_run: boolean }>('/v1/modelspecs/import', {
       method: 'POST',

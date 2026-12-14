@@ -304,6 +304,19 @@ def build_router(
                 raise HTTPException(status_code=409, detail=f"{spec.name}@{spec.version} exists")
         return {"count": len(specs), "dry_run": False}
 
+    @router.get("/v1/modelspecs/{name}", response_model=ModelSpecCreate)
+    async def get_modelspec(
+        name: str,
+        org: str = Depends(require_scoped_org("models:read")),
+        version: str | None = None,
+    ) -> ModelSpecCreate:
+        binding = registry.store.get_binding(org, name)
+        selected = version or (binding or {}).get("spec_version")
+        spec = registry.store.get_modelspec(org, name, selected)
+        if spec is None:
+            raise HTTPException(status_code=404, detail="model spec version not found")
+        return spec
+
     @router.get("/v1/modelspecs/{name}/export", response_class=PlainTextResponse)
     async def export_modelspec(
         name: str,
