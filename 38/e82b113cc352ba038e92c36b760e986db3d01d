@@ -1,0 +1,25 @@
+ui/src/pages/ModelsPage.tsx
+  s_3f30229ff4e47b::t_5b0b23a463b97d 524-736
+  s_3f30229ff4e47b::t_7b4c520c3f7ac4 60-146
+  s_3f30229ff4e47b::t_8520b3d04f3704 7,22,27,33
+  s_3f30229ff4e47b::t_342b6ab701aa1d 238-262
+ui/src/lib/api.ts
+  s_3f30229ff4e47b::t_50a52eb1536386 16-38
+  s_3f30229ff4e47b::t_6bb1856802d6c3 196-200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38e82b113cc352ba038e92c36b760e986db3d01d",
+  "prompts": {},
+  "sessions": {
+    "s_3f30229ff4e47b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b6280b35-b09a-4d02-b6ee-6f4ea15dbee1",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
