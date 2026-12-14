@@ -51,3 +51,27 @@ jobs:
         env:
           PIGEON_TEST_DATABASE_URL: postgresql://pigeon:pigeon-ci-test-password@127.0.0.1:5432/pigeon
         run: uv run pytest -v -rs
+
+  ui-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies
+        run: npm ci
+
+      - name: Typecheck and build UI
+        run: npm run build

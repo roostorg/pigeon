@@ -1,3 +1,11 @@
+FROM node:22-alpine AS ui-builder
+
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci
+COPY ui ./
+RUN npm run build
+
 FROM python:3.12-slim AS builder
 
 ENV VIRTUAL_ENV=/app/.venv \
@@ -22,12 +30,14 @@ ENV VIRTUAL_ENV=/app/.venv \
     PIGEON_HOST=0.0.0.0 \
     PIGEON_PORT=8900 \
     PIGEON_MODELSPECS_DIR=/app/modelspecs \
-    PIGEON_DB_PATH=/var/lib/pigeon/pigeon.db
+    PIGEON_DB_PATH=/var/lib/pigeon/pigeon.db \
+    PIGEON_UI_DIST_DIR=/app/ui/dist
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/src /app/src
 COPY --from=builder /app/modelspecs /app/modelspecs
+COPY --from=ui-builder /ui/dist /app/ui/dist
 
 RUN addgroup --system pigeon && adduser --system --ingroup pigeon pigeon \
     && mkdir -p /var/lib/pigeon \
