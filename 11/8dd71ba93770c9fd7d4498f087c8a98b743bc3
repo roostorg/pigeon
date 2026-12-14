@@ -1,0 +1,41 @@
+ui/package-lock.json
+  s_3f30229ff4e47b::t_1e80ecc1e19cde 1-3598
+ui/src/coop-ui/Badge.tsx
+  s_3f30229ff4e47b::t_78fd080989312c 1-45
+ui/src/coop-ui/Card.tsx
+  s_3f30229ff4e47b::t_38d731e7f3a1b0 1-84
+ui/src/coop-ui/Checkbox.tsx
+  s_3f30229ff4e47b::t_adebef34bf8248 1-43
+ui/src/coop-ui/Input.tsx
+  s_3f30229ff4e47b::t_3debf3f68c7a97 1-38
+ui/src/coop-ui/Label.tsx
+  s_3f30229ff4e47b::t_479d70754f0be2 1-27
+ui/src/coop-ui/Select.tsx
+  s_3f30229ff4e47b::t_e411edf75ee7ed 1-174
+ui/src/coop-ui/Separator.tsx
+  s_3f30229ff4e47b::t_b7060d4d9b4d87 1-28
+ui/src/coop-ui/Switch.tsx
+  s_3f30229ff4e47b::t_82468ccafcc8d0 1-84
+ui/src/coop-ui/Textarea.tsx
+  s_3f30229ff4e47b::t_2c01205add337c 1-38
+ui/src/coop-ui/Toast.tsx
+  s_3f30229ff4e47b::t_eb4283e16570f0 1-43
+ui/src/coop-ui/Typography.tsx
+  s_3f30229ff4e47b::t_5d5529f0378f49 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "118dd71ba93770c9fd7d4498f087c8a98b743bc3",
+  "prompts": {},
+  "sessions": {
+    "s_3f30229ff4e47b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b6280b35-b09a-4d02-b6ee-6f4ea15dbee1",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
