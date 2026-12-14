@@ -1,0 +1,63 @@
+ui/index.html
+  s_3f30229ff4e47b::t_1b88f81f0a6492 1-12
+ui/package-lock.json
+  s_3f30229ff4e47b::t_f802ea1ad9adc6 1-3598
+ui/package.json
+  s_3f30229ff4e47b::t_5ddf2ab0d904e2 1-39
+ui/postcss.config.mjs
+  s_3f30229ff4e47b::t_91549fd13707d8 1-6
+ui/src/coop-ui/Badge.tsx
+  s_3f30229ff4e47b::t_6feea60ad6d1fb 1-45
+ui/src/coop-ui/Button.tsx
+  s_3f30229ff4e47b::t_6d044322955f83 1-318
+ui/src/coop-ui/Card.tsx
+  s_3f30229ff4e47b::t_4d5464a988afac 1-84
+ui/src/coop-ui/Checkbox.tsx
+  s_3f30229ff4e47b::t_142fa98b8a1036 1-43
+ui/src/coop-ui/Dialog.tsx
+  s_3f30229ff4e47b::t_4ca980059df0b1 1-137
+ui/src/coop-ui/Input.tsx
+  s_3f30229ff4e47b::t_769efe0df73782 1-38
+ui/src/coop-ui/Label.tsx
+  s_3f30229ff4e47b::t_952be9c6fa7663 1-27
+ui/src/coop-ui/Select.tsx
+  s_3f30229ff4e47b::t_97576354eafc7f 1-174
+ui/src/coop-ui/Separator.tsx
+  s_3f30229ff4e47b::t_63920c66ab51df 1-28
+ui/src/coop-ui/Switch.tsx
+  s_3f30229ff4e47b::t_75970d84a601f7 1-84
+ui/src/coop-ui/Textarea.tsx
+  s_3f30229ff4e47b::t_008ef0e3e85ac5 1-38
+ui/src/coop-ui/Toast.tsx
+  s_3f30229ff4e47b::t_79ed911c3d983d 1-43
+ui/src/coop-ui/Typography.tsx
+  s_3f30229ff4e47b::t_01caed1f9a92f9 1-78
+ui/src/coop-ui/index.ts
+  s_3f30229ff4e47b::t_16e951fd3225f9 1-18
+ui/src/lib/utils.ts
+  s_3f30229ff4e47b::t_f241a3480ec71a 1-6
+ui/src/styles/globals.css
+  s_3f30229ff4e47b::t_81d8edffa348a9 1-65
+ui/tailwind.config.mjs
+  s_3f30229ff4e47b::t_365ce209077749 1-76
+ui/tsconfig.json
+  s_3f30229ff4e47b::t_cc6211c07f9e46 1-21
+ui/vite.config.ts
+  s_3f30229ff4e47b::t_e19c3ad7633e11 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf1abd5a56b77ac04573a35415da16de866f6b6b",
+  "prompts": {},
+  "sessions": {
+    "s_3f30229ff4e47b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b6280b35-b09a-4d02-b6ee-6f4ea15dbee1",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
