@@ -12,3 +12,8 @@ build-test/
 
 # mdBook build output
 docs/book/
+
+# Local scratch artifacts & macOS metadata
+scratch/
+.DS_Store
+
