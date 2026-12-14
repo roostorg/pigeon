@@ -1,0 +1,19 @@
+.gitignore
+  s_c6023018b762d4::t_e5821631803e09 15-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c0ca0c9598e1927e574f6a2225d645f5ecfdbaf6",
+  "prompts": {},
+  "sessions": {
+    "s_c6023018b762d4": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7eea43ff-22a2-4cb4-b8af-40480d845001",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
