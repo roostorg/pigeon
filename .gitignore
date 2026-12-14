@@ -12,3 +12,12 @@ build-test/
 
 # mdBook build output
 docs/book/
+
+# Local run artifacts: never belongs in a PR.
+*.log
+.DS_Store
+nohup.out
+
+# Local demo/scratch work and alternate venvs stay out of the public repo.
+scratch/
+.venv*/
