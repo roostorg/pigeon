@@ -6,12 +6,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Heading,
   Input,
   Label,
   Text,
 } from '@/coop-ui';
-import { KeyRound } from 'lucide-react';
+import pigeonLogo from '@/assets/pigeon_logo.svg';
 import { api, ApiError, type SessionInfo } from '@/lib/api';
 
 interface LoginPageProps {
@@ -43,12 +42,7 @@ export function LoginPage({ onSignedIn }: LoginPageProps) {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500 text-white">
-            <KeyRound className="h-6 w-6" />
-          </div>
-          <Heading as="h1" size="2XL" weight="bold">
-            Pigeon Admin
-          </Heading>
+          <img src={pigeonLogo} alt="Pigeon" className="h-11 w-auto mx-auto" />
           <Text size="SM" className="text-muted-foreground">
             Sign in with an organization API token or the master admin token.
           </Text>

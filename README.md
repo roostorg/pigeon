@@ -1,4 +1,8 @@
-# Pigeon
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/theme/images/logo.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/theme/images/logo-light.svg" />
+  <img alt="Pigeon" src="docs/theme/images/logo-light.svg" height="56" />
+</picture>
 
 Prototyping open-weight safety models as Coop signals and Osprey rule functions.
 This repo is being used to prototype and plan; see [issues] and [discussions] for more!
