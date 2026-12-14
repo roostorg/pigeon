@@ -193,6 +193,39 @@ def test_binding_credential_requires_credentials_manage_scope(tmp_path):
         assert allowed.status_code == 200
 
 
+def test_model_listing_hides_binding_details_from_classify_only_tokens(tmp_path):
+    with _make_client(tmp_path) as client:
+        h_a = {"Authorization": "Bearer tok-a"}
+        client.post(
+            "/v1/credentials", headers=h_a, json={"name": "my-key", "secret": "sk-secret"}
+        )
+        client.post(
+            "/v1/modelspecs/cope-b-a4b/enable",
+            headers=h_a,
+            json={
+                "version": "1",
+                "endpoint": "https://inference.example.test",
+                "credential_ref": "my-key",
+            },
+        )
+
+        def binding_seen_by(scopes: list[str]) -> dict:
+            secret = client.post(
+                "/v1/tokens", headers=h_a, json={"name": "t", "scopes": scopes}
+            ).json()["token"]
+            models = client.get(
+                "/v1/models", headers={"Authorization": f"Bearer {secret}"}
+            ).json()["models"]
+            entry = next(m for m in models if m["id"] == "cope-b-a4b")
+            return {"endpoint": entry["endpoint"], "credentialRef": entry["credentialRef"]}
+
+        assert binding_seen_by(["classify"]) == {"endpoint": None, "credentialRef": None}
+        assert binding_seen_by(["models:read"]) == {
+            "endpoint": "https://inference.example.test",
+            "credentialRef": "my-key",
+        }
+
+
 async def test_classify_resolves_bound_credential_and_passes_bearer_to_provider(tmp_path):
     cipher = CredentialCipher("test-credential-key-32-bytes-long!")
     store = Store(tmp_path / "p.db", seed_dir=MODELSPECS_DIR)

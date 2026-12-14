@@ -53,6 +53,22 @@ class StoreProtocol(Protocol):
 
     def delete_credential(self, org_id: str, name: str) -> bool: ...
 
+    def create_ui_session(
+        self,
+        session_hash: str,
+        *,
+        kind: str,
+        org_id: Optional[str] = None,
+        token_id: Optional[str] = None,
+        expires_at: float,
+    ) -> dict: ...
+
+    def resolve_ui_session(self, session_hash: str) -> Optional[dict]: ...
+
+    def set_ui_session_org(self, session_hash: str, org_id: Optional[str]) -> bool: ...
+
+    def delete_ui_session(self, session_hash: str) -> bool: ...
+
     def latest_policies(self, org_id: str) -> list[dict]: ...
 
     def get_policy(

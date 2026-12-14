@@ -50,6 +50,17 @@ org_credentials = Table(
     Column("updated_at", Double, nullable=False),
 )
 
+ui_sessions = Table(
+    "ui_sessions",
+    metadata,
+    Column("session_hash", Text, primary_key=True),
+    Column("kind", Text, nullable=False),
+    Column("org_id", Text, nullable=True),
+    Column("token_id", Text, nullable=True),
+    Column("created_at", Double, nullable=False),
+    Column("expires_at", Double, nullable=False),
+)
+
 policies = Table(
     "policies",
     metadata,

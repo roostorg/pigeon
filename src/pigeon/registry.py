@@ -73,34 +73,41 @@ class Registry:
         """List every available model spec in the org catalog (not just Coop signals)."""
         self.ensure_defaults(org_id)
         enabled = {
-            row["model_name"]: row["spec_version"]
+            row["model_name"]: row
             for row in self.store.enabled_bindings(org_id)
         }
         # Latest version per name (modelspec_versions is ordered by created_at).
         latest_by_name: dict[str, ModelSpec] = {}
+        versions_by_name: dict[str, list[str]] = {}
         for row in self.store.modelspec_versions(org_id):
             spec = self.store.get_modelspec(org_id, row["name"], row["version"])
             if spec is not None:
                 latest_by_name[spec.name] = spec
+                versions_by_name.setdefault(spec.name, []).append(spec.version)
 
         entries: list[ModelCatalogEntry] = []
         for name in sorted(latest_by_name):
             spec = latest_by_name[name]
-            pin = enabled.get(name)
-            if pin is not None:
-                pinned = self.store.get_modelspec(org_id, name, pin)
+            binding = enabled.get(name)
+            if binding is not None:
+                pinned = self.store.get_modelspec(
+                    org_id, name, binding["spec_version"]
+                )
                 if pinned is not None:
                     spec = pinned
             entries.append(
                 ModelCatalogEntry(
                     id=spec.name,
                     version=spec.version,
+                    versions=versions_by_name.get(name, [spec.version]),
                     kind=cast(ModelKind, spec.kind),
                     modelId=spec.model.id,
                     modelCardUrl=spec.model_card_url,
                     runtime=spec.model.runtime,
                     inputTypes=list(spec.input_types),
-                    enabled=name in enabled,
+                    enabled=binding is not None,
+                    endpoint=binding.get("endpoint") if binding else None,
+                    credentialRef=binding.get("credential_ref") if binding else None,
                     labels=list(spec.labels),
                 )
             )

@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+import hmac
 import secrets
+import time
 from typing import Awaitable, Callable, Optional
 
 import yaml
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse
 
-from .auth import AuthContext, require_master, require_org
+from .auth import (
+    SESSION_COOKIE_NAME,
+    SESSION_TTL_SECONDS,
+    AuthContext,
+    require_master,
+    require_org,
+)
 from .classify import classify
 from .credentials import CredentialCipher, CredentialCryptoError
 from .providers.base import ProviderClient
@@ -25,6 +33,9 @@ from .schemas import (
     ModelsResponse,
     PolicyCreate,
     PolicyResponse,
+    SessionCreate,
+    SessionOrgSwitch,
+    SessionResponse,
     TokenCreate,
     TokenCreatedResponse,
     TokenMeResponse,
@@ -32,7 +43,7 @@ from .schemas import (
     TokenSummary,
 )
 from .store import DuplicateError
-from .tokens import hash_token, normalize_scopes, scopes_within
+from .tokens import has_any_scope, hash_token, normalize_scopes, scopes_within
 
 GetAuth = Callable[..., Awaitable[AuthContext]]
 
@@ -66,6 +77,9 @@ def build_router(
     get_auth: GetAuth,
     token_pepper: str,
     credential_cipher: Optional[CredentialCipher] = None,
+    *,
+    master_token: str = "",
+    secure_cookies: bool = True,
 ) -> APIRouter:
     router = APIRouter()
 
@@ -106,6 +120,115 @@ def build_router(
     async def health() -> dict:
         return {"status": "ok"}
 
+    # ---- Admin UI HttpOnly Cookie Session ----
+
+    @router.post("/v1/session", response_model=SessionResponse)
+    async def create_session(
+        body: SessionCreate,
+        request: Request,
+        response: Response,
+    ) -> SessionResponse:
+        token = body.token.strip()
+        if not token:
+            raise HTTPException(status_code=401, detail="invalid token")
+
+        if master_token and hmac.compare_digest(
+            token.encode("utf-8"), master_token.encode("utf-8")
+        ):
+            kind = "master"
+            org_id: Optional[str] = None
+            stored_token_id: Optional[str] = hash_token(master_token, token_pepper)
+            public_token_id: Optional[str] = None
+            scopes: list[str] = []
+        else:
+            row = registry.store.resolve_api_token(hash_token(token, token_pepper))
+            if row is None:
+                raise HTTPException(status_code=401, detail="invalid token")
+            registry.store.touch_api_token(row["id"])
+            kind = "org"
+            org_id = row["org_id"]
+            stored_token_id = row["id"]
+            public_token_id = row["id"]
+            scopes = list(row.get("scopes") or [])
+
+        session_secret = secrets.token_urlsafe(32)
+        registry.store.create_ui_session(
+            hash_token(session_secret, token_pepper),
+            kind=kind,
+            org_id=org_id,
+            token_id=stored_token_id,
+            expires_at=time.time() + SESSION_TTL_SECONDS,
+        )
+
+        # Invalidate any prior session cookie only after the new session is created.
+        old_cookie = request.cookies.get(SESSION_COOKIE_NAME)
+        if old_cookie:
+            registry.store.delete_ui_session(hash_token(old_cookie, token_pepper))
+
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=session_secret,
+            max_age=SESSION_TTL_SECONDS,
+            httponly=True,
+            secure=secure_cookies,
+            samesite="strict",
+            path="/",
+        )
+        return SessionResponse(
+            kind=kind, orgId=org_id, tokenId=public_token_id, scopes=scopes
+        )
+
+    @router.get("/v1/session", response_model=SessionResponse)
+    async def get_session(auth: AuthContext = Depends(get_auth)) -> SessionResponse:
+        return SessionResponse(
+            kind=auth.kind,
+            orgId=auth.org_id,
+            tokenId=auth.token_id,
+            scopes=list(auth.scopes),
+        )
+
+    @router.post("/v1/session/org", response_model=SessionResponse)
+    async def switch_session_org(
+        body: SessionOrgSwitch,
+        request: Request,
+        auth: AuthContext = Depends(get_auth),
+    ) -> SessionResponse:
+        require_master(auth)
+        cookie_val = request.cookies.get(SESSION_COOKIE_NAME)
+        if not cookie_val:
+            raise HTTPException(
+                status_code=400, detail="org switching requires a UI cookie session"
+            )
+        target_org = body.orgId.strip() if body.orgId else None
+        if target_org is not None and registry.store.get_org(target_org) is None:
+            raise HTTPException(
+                status_code=404, detail=f"organization '{target_org}' not found"
+            )
+        updated = registry.store.set_ui_session_org(
+            hash_token(cookie_val, token_pepper), target_org
+        )
+        if not updated:
+            raise HTTPException(status_code=401, detail="session expired or invalid")
+        return SessionResponse(
+            kind="master",
+            orgId=target_org,
+            tokenId=None,
+            scopes=["*"] if target_org else [],
+        )
+
+    @router.delete("/v1/session", status_code=204)
+    async def delete_session(request: Request, response: Response) -> None:
+        cookie_val = request.cookies.get(SESSION_COOKIE_NAME)
+        if cookie_val:
+            registry.store.delete_ui_session(hash_token(cookie_val, token_pepper))
+        response.delete_cookie(
+            key=SESSION_COOKIE_NAME,
+            httponly=True,
+            secure=secure_cookies,
+            samesite="strict",
+            path="/",
+        )
+
     @router.get("/v1/modelspecs", response_model=ModelSpecsResponse)
     async def list_modelspecs(
         org: str = Depends(require_scoped_org("models:read", "classify")),
@@ -113,11 +236,18 @@ def build_router(
         return ModelSpecsResponse(modelspecs=registry.list_signals(org))
 
     @router.get("/v1/models", response_model=ModelsResponse)
-    async def list_models(
-        org: str = Depends(require_scoped_org("models:read", "classify")),
-    ) -> ModelsResponse:
+    async def list_models(auth: AuthContext = Depends(get_auth)) -> ModelsResponse:
         """List available model specs in the caller's org, including model-card links."""
-        return ModelsResponse(models=registry.list_models(org))
+        org = require_org(auth, "models:read", "classify")
+        models = registry.list_models(org)
+        # Binding details (internal endpoint URLs, credential names) are for model
+        # administrators; classify-only callers just need what they can call.
+        if not has_any_scope(auth.scopes, ("models:read", "models:write")):
+            models = [
+                m.model_copy(update={"endpoint": None, "credentialRef": None})
+                for m in models
+            ]
+        return ModelsResponse(models=models)
 
     @router.post("/v1/modelspecs", response_model=ModelSpecCreate, status_code=201)
     async def register_modelspec(
@@ -227,6 +357,7 @@ def build_router(
                 "version": str(p["version"]),
                 "base": p["base"],
                 "display": p["display"],
+                "policyText": p["policy_text"],
             }
             for p in registry.store.latest_policies(org)
         ]
