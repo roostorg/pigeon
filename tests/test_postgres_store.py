@@ -252,3 +252,36 @@ def test_postgres_concurrent_seed_tokens_from_map(store):
     assert sum(counts) == 1
     assert store.get_org(org_id) is not None
     assert len(store.list_api_tokens(org_id)) == 1
+
+
+def test_postgres_credentials_crud_and_scoped_tokens(store):
+    org_a = f"pg-ca-{uuid.uuid4().hex[:8]}"
+    org_b = f"pg-cb-{uuid.uuid4().hex[:8]}"
+    store.create_org(org_a, "A")
+    store.create_org(org_b, "B")
+
+    created = store.upsert_credential(org_a, "openai", "v1:ct1", description="primary")
+    assert created["name"] == "openai"
+    assert "ciphertext" not in created
+    assert store.get_credential_ciphertext(org_a, "openai") == "v1:ct1"
+    assert store.get_credential_ciphertext(org_b, "openai") is None
+
+    rotated = store.upsert_credential(org_a, "openai", "v1:ct2", description="rotated")
+    assert rotated["description"] == "rotated"
+    assert store.get_credential_ciphertext(org_a, "openai") == "v1:ct2"
+    assert [c["name"] for c in store.list_credentials(org_a)] == ["openai"]
+    assert store.delete_credential(org_b, "openai") is False
+    assert store.delete_credential(org_a, "openai") is True
+    assert store.get_credential_ciphertext(org_a, "openai") is None
+
+    token_hash = hash_token(f"scoped-{uuid.uuid4().hex}", "pepper")
+    tok = store.create_api_token(
+        org_a, "osprey", token_hash, scopes=["classify"], description="Osprey"
+    )
+    assert tok["scopes"] == ["classify"]
+    resolved = store.resolve_api_token(token_hash)
+    assert resolved is not None
+    assert resolved["scopes"] == ["classify"]
+    store.touch_api_token(tok["id"])
+    listed = {t["id"]: t for t in store.list_api_tokens(org_a)}
+    assert listed[tok["id"]]["last_used_at"] is not None

@@ -57,6 +57,7 @@ Pigeon is configured entirely through environment variables. `.env.example` is t
 | `PIGEON_MASTER_TOKEN` | `dev-master-token` (dev) | Token for the admin org/token APIs. Keep it secret. |
 | `PIGEON_TOKEN_PEPPER` | `dev-token-pepper` (dev) | Secret used when hashing bearer tokens. |
 | `PIGEON_TOKENS` | `{"dev-token":"dev-org"}` (dev) | Optional bootstrap JSON map of bearer token → org id, imported into an empty database only. |
+| `PIGEON_CREDENTIAL_KEY` | `dev-credential-key` (dev) | Secret that encrypts org upstream credentials at rest. Unset disables `/v1/credentials`; production requires 32+ characters. |
 | `PIGEON_TOKENS_FILE` | (none) | Path to a JSON tokens file (for Docker secrets) instead of `PIGEON_TOKENS`. |
 | `PIGEON_SEED_MODELSPECS` | (none) | Set to `1` to import any missing YAML spec versions into existing orgs on startup. |
 | `PIGEON_MEDIA_MAX_BYTES` | `10000000` | Max bytes the `live` provider downloads from a classify `mediaUrl`. |

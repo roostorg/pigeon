@@ -17,6 +17,7 @@ async def score_policy_via_sidecar(
     policy: Optional[str],
     timeout_s: float = _SIDECAR_TIMEOUT_S,
     transport: Optional[httpx.AsyncBaseTransport] = None,
+    api_key: Optional[str] = None,
 ) -> float:
     """Score (policy, text) against a model served by an external sidecar.
 
@@ -29,11 +30,12 @@ async def score_policy_via_sidecar(
     if not endpoint:
         raise ValueError(f"model '{mf.name}': serving=sidecar requires model.endpoint")
     url = validate_inference_endpoint(endpoint).rstrip("/") + "/score"
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     async with httpx.AsyncClient(
         timeout=timeout_s, follow_redirects=False, transport=transport
     ) as client:
         response = await client.post(
-            url, json={"policy": policy or "", "content": text or ""}
+            url, json={"policy": policy or "", "content": text or ""}, headers=headers
         )
         response.raise_for_status()
         body = response.json()

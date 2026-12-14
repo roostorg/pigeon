@@ -64,7 +64,9 @@ class LiteLLMProvider:
         # Test seam: lets unit tests serve HTTP paths via httpx.MockTransport.
         self._transport = transport
 
-    async def run_chat(self, mf: ModelSpec, messages: list[dict]) -> str:
+    async def run_chat(
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+    ) -> str:
         import litellm
 
         kwargs: dict[str, Any] = {
@@ -75,11 +77,13 @@ class LiteLLMProvider:
         }
         if mf.model.endpoint:
             kwargs["api_base"] = validate_inference_endpoint(mf.model.endpoint)
+        if api_key is not None:
+            kwargs["api_key"] = api_key
         response = await litellm.acompletion(**kwargs)
         return response.choices[0].message.content or ""
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict]
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
     ) -> list[tuple[str, float]]:
         import litellm
 
@@ -94,12 +98,19 @@ class LiteLLMProvider:
         }
         if mf.model.endpoint:
             kwargs["api_base"] = validate_inference_endpoint(mf.model.endpoint)
+        if api_key is not None:
+            kwargs["api_key"] = api_key
         response = await litellm.acompletion(**kwargs)
         entries = response.choices[0].logprobs.content[0].top_logprobs
         return [(entry.token, entry.logprob) for entry in entries]
 
     async def run_classifier(
-        self, mf: ModelSpec, *, text: Optional[str], media_url: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        media_url: Optional[str],
+        api_key: Optional[str] = None,
     ) -> Any:
         url = mf.model.endpoint
         if not url:
@@ -107,7 +118,10 @@ class LiteLLMProvider:
                 f"classifier model spec '{mf.name}' requires model.endpoint"
             )
         url = validate_inference_endpoint(url)
-        async with httpx.AsyncClient(timeout=self._timeout, follow_redirects=False) as client:
+        auth_headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        async with httpx.AsyncClient(
+            timeout=self._timeout, follow_redirects=False, transport=self._transport
+        ) as client:
             if media_url is not None:
                 safe_media = validate_media_url(media_url)
                 media = await client.get(safe_media)
@@ -123,16 +137,24 @@ class LiteLLMProvider:
                     headers={
                         "Content-Type": media.headers.get(
                             "content-type", "application/octet-stream"
-                        )
+                        ),
+                        **auth_headers,
                     },
                 )
             else:
-                response = await client.post(url, json={"inputs": text or ""})
+                response = await client.post(
+                    url, json={"inputs": text or ""}, headers=auth_headers
+                )
             response.raise_for_status()
             return response.json()
 
     async def run_policy_sidecar(
-        self, mf: ModelSpec, *, text: Optional[str], policy: Optional[str]
+        self,
+        mf: ModelSpec,
+        *,
+        text: Optional[str],
+        policy: Optional[str],
+        api_key: Optional[str] = None,
     ) -> float:
         return await score_policy_via_sidecar(
             mf,
@@ -140,10 +162,16 @@ class LiteLLMProvider:
             policy=policy,
             timeout_s=self._timeout,
             transport=self._transport,
+            api_key=api_key,
         )
 
     async def run_system_one(
-        self, mf: ModelSpec, *, content: Optional[str], policies: dict[str, str]
+        self,
+        mf: ModelSpec,
+        *,
+        content: Optional[str],
+        policies: dict[str, str],
+        api_key: Optional[str] = None,
     ) -> dict[str, float]:
         endpoint = mf.model.endpoint
         if not endpoint:
@@ -163,10 +191,14 @@ class LiteLLMProvider:
             "state": {"content": content or ""},
         }
         headers = {}
-        key = os.environ.get(_SYSTEM_ONE_KEY_ENV)
-        host = (urlparse(url).hostname or "").lower()
-        if key and host in _system_one_key_hosts():
-            headers["Authorization"] = f"Bearer {key}"
+        if api_key is not None:
+            # Org explicitly bound its own credential to this model's endpoint.
+            headers["Authorization"] = f"Bearer {api_key}"
+        else:
+            key = os.environ.get(_SYSTEM_ONE_KEY_ENV)
+            host = (urlparse(url).hostname or "").lower()
+            if key and host in _system_one_key_hosts():
+                headers["Authorization"] = f"Bearer {key}"
         async with httpx.AsyncClient(
             timeout=self._timeout, follow_redirects=False, transport=self._transport
         ) as client:

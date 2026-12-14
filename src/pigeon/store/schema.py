@@ -31,8 +31,23 @@ api_tokens = Table(
     Column("org_id", Text, ForeignKey("orgs.id"), nullable=False),
     Column("name", Text, nullable=False),
     Column("token_hash", Text, nullable=False, unique=True),
+    Column("scopes", Text, nullable=True),
+    Column("description", Text, nullable=True),
     Column("created_at", Double, nullable=False),
+    Column("expires_at", Double, nullable=True),
+    Column("last_used_at", Double, nullable=True),
     Column("revoked_at", Double, nullable=True),
+)
+
+org_credentials = Table(
+    "org_credentials",
+    metadata,
+    Column("org_id", Text, ForeignKey("orgs.id"), primary_key=True),
+    Column("name", Text, primary_key=True),
+    Column("ciphertext", Text, nullable=False),
+    Column("description", Text, nullable=True),
+    Column("created_at", Double, nullable=False),
+    Column("updated_at", Double, nullable=False),
 )
 
 policies = Table(

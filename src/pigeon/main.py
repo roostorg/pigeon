@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from .api import build_router
 from .auth import make_auth
+from .credentials import CredentialCipher
 from .providers.base import ProviderClient
 from .providers.mock import MockProvider
 from .registry import Registry
@@ -47,6 +48,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             store.seed_from_directory(settings.modelspecs_dir, org["id"])
     get_auth = make_auth(settings, store)
 
+    credential_cipher = (
+        CredentialCipher(settings.credential_key) if settings.credential_key else None
+    )
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         try:
@@ -55,5 +60,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             store.close()
 
     app = FastAPI(title="Pigeon", version="0.1.0", lifespan=lifespan)
-    app.include_router(build_router(registry, provider, get_auth, settings.token_pepper))
+    app.include_router(
+        build_router(
+            registry,
+            provider,
+            get_auth,
+            settings.token_pepper,
+            credential_cipher=credential_cipher,
+        )
+    )
     return app

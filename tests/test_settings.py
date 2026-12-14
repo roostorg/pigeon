@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from pigeon.settings import (
+    DEFAULT_DEV_CREDENTIAL_KEY,
     DEFAULT_DEV_TOKEN,
     DEFAULT_DEV_TOKEN_PEPPER,
     DEFAULT_MEDIA_MAX_BYTES,
@@ -15,6 +16,7 @@ _ENV_VARS = (
     "PIGEON_TOKENS",
     "PIGEON_MASTER_TOKEN",
     "PIGEON_TOKEN_PEPPER",
+    "PIGEON_CREDENTIAL_KEY",
     "PIGEON_PROVIDER",
     "PIGEON_MODELSPECS_DIR",
     "PIGEON_DB_PATH",
@@ -61,6 +63,22 @@ def test_production_rejects_dev_token_pepper(monkeypatch):
     monkeypatch.setenv("PIGEON_TOKENS", f'{{"{FAKE_PROD_TOKEN}": "test-org"}}')
     with pytest.raises(ValueError, match="PIGEON_TOKEN_PEPPER"):
         Settings.from_env()
+
+
+def test_production_validates_credential_key(monkeypatch):
+    monkeypatch.setenv("PIGEON_MASTER_TOKEN", "m" * 32)
+    monkeypatch.setenv("PIGEON_TOKEN_PEPPER", "pepper")
+    monkeypatch.setenv("PIGEON_TOKENS", f'{{"{FAKE_PROD_TOKEN}": "test-org"}}')
+    monkeypatch.setenv("PIGEON_CREDENTIAL_KEY", DEFAULT_DEV_CREDENTIAL_KEY)
+    with pytest.raises(ValueError, match="PIGEON_CREDENTIAL_KEY"):
+        Settings.from_env()
+
+    monkeypatch.setenv("PIGEON_CREDENTIAL_KEY", "too-short")
+    with pytest.raises(ValueError, match="PIGEON_CREDENTIAL_KEY"):
+        Settings.from_env()
+
+    monkeypatch.setenv("PIGEON_CREDENTIAL_KEY", "k" * 32)
+    assert Settings.from_env().credential_key == "k" * 32
 
 
 def test_master_token_cannot_match_bootstrap_secret(monkeypatch):
