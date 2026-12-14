@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
-    profiles: ["postgres"]
+    profiles: ["postgres", "dev"]
     environment:
       # Local-dev defaults only (published on loopback). Override all three together
       # with matching values; app-pg builds its URL from the same vars.
@@ -85,6 +85,59 @@ services:
     tmpfs:
       - /tmp
 
+  # Hot-reload development stack (Postgres + auto-reloading API + Vite HMR UI on :5173).
+  # Start with:
+  #   docker compose --profile dev up db app-dev ui-dev
+  app-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PIGEON_PUBLISH_ADDR:-127.0.0.1}:${PIGEON_PUBLISH_PORT:-8900}:8900"
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      PYTHONPATH: /app/src
+      PIGEON_HOST: "0.0.0.0"
+      PIGEON_MODELSPECS_DIR: /app/modelspecs
+      PIGEON_DB_BACKEND: postgres
+      PIGEON_DATABASE_URL: ${PIGEON_COMPOSE_DATABASE_URL:-postgresql://${PIGEON_POSTGRES_USER:-pigeon}:${PIGEON_POSTGRES_PASSWORD:-pigeon}@db:5432/${PIGEON_POSTGRES_DB:-pigeon}}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src:ro
+      - ./modelspecs:/app/modelspecs:ro
+    command:
+      - uvicorn
+      - pigeon.main:create_app
+      - --factory
+      - --reload
+      - --reload-dir
+      - /app/src
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8900"
+
+  ui-dev:
+    profiles: ["dev"]
+    image: node:22-alpine
+    working_dir: /ui
+    ports:
+      - "${PIGEON_PUBLISH_ADDR:-127.0.0.1}:5173:5173"
+    environment:
+      VITE_API_TARGET: http://app-dev:8900
+    depends_on:
+      - app-dev
+    volumes:
+      - ./ui:/ui
+      - pigeon-ui-node-modules:/ui/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
 volumes:
   pigeon-data:
   pigeon-pgdata:
+  pigeon-ui-node-modules:
