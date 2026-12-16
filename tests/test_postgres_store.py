@@ -5,21 +5,27 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from alembic import command
+from alembic.script import ScriptDirectory
+from sqlalchemy import create_engine, text
 
 from pigeon.modelspecs import ModelSpec
 from pigeon.store import DuplicateError, create_store
-from pigeon.store.migrations import Migration, run_postgres_migrations
+from pigeon.store.migrations import build_alembic_config, run_migrations
+from pigeon.store.sql import normalize_database_url
 from pigeon.tokens import hash_token
 
 from .conftest import MODELSPECS_DIR
-
-pytest.importorskip("psycopg")
 
 DATABASE_URL = os.environ.get("PIGEON_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not DATABASE_URL,
     reason="set PIGEON_TEST_DATABASE_URL to run Postgres store tests",
 )
+
+
+def _head_revisions() -> list[str]:
+    return ScriptDirectory.from_config(build_alembic_config()).get_heads()
 
 
 @pytest.fixture
@@ -33,6 +39,22 @@ def store():
     )
     yield s
     s.close()
+
+
+@pytest.fixture
+def isolated_engine(store):
+    """Engine bound to a fresh, empty schema that is dropped afterwards."""
+    schema = f"test_mig_{uuid.uuid4().hex[:8]}"
+    with store.engine.begin() as conn:
+        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+    engine = create_engine(
+        normalize_database_url(DATABASE_URL),
+        connect_args={"options": f"-c search_path={schema}"},
+    )
+    yield engine
+    engine.dispose()
+    with store.engine.begin() as conn:
+        conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
 
 
 def test_postgres_create_org_seeds_catalog(store):
@@ -61,7 +83,7 @@ def test_postgres_register_duplicate(store):
 
 
 def test_postgres_duplicate_org_then_list_still_works(store):
-    """UniqueViolation must roll back so the shared connection stays usable."""
+    """IntegrityError must roll back so pooled connections stay usable."""
     org_id = f"pg-{uuid.uuid4().hex[:8]}"
     store.create_org(org_id, "PG Org")
     with pytest.raises(DuplicateError):
@@ -127,38 +149,76 @@ def test_postgres_seed_is_idempotent(store):
     assert second == 0
 
 
-def test_postgres_migrations_recorded_and_idempotent(store):
-    applied = store.applied_migrations()
-    versions = [row["version"] for row in applied]
-    assert "20261121_165700" in versions
-    with store._pool.connection() as conn:
-        assert run_postgres_migrations(conn) == []
+def test_postgres_migrations_at_head_and_idempotent(store):
+    assert store.current_revisions() == _head_revisions()
+    assert run_migrations(store.engine) == _head_revisions()
 
 
-def test_postgres_migration_runner_applies_incremental_in_isolated_schema(store):
-    from psycopg import sql
+def test_postgres_migrations_round_trip_without_drift(isolated_engine):
+    assert run_migrations(isolated_engine) == _head_revisions()
+    with isolated_engine.begin() as conn:
+        cfg = build_alembic_config(conn)
+        command.downgrade(cfg, "base")
+        command.upgrade(cfg, "head")
+        command.check(cfg)
 
-    schema = f"test_mig_{uuid.uuid4().hex[:8]}"
-    with store._pool.connection() as conn:
-        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        try:
-            conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema)))
-            first = run_postgres_migrations(conn)
-            assert first == ["20261121_165700"]
-            assert run_postgres_migrations(conn) == []
-            extra = Migration(
-                version="20261121_170000",
-                name="test_extra_col",
-                sql="ALTER TABLE orgs ADD COLUMN notes TEXT;",
+
+def test_postgres_adopts_pre_alembic_database(isolated_engine):
+    """A database built by the old SQL runner (policies without base_version)."""
+    with isolated_engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE orgs (
+                    id TEXT PRIMARY KEY,
+                    display_name TEXT NOT NULL,
+                    created_at DOUBLE PRECISION NOT NULL
+                );
+                CREATE TABLE api_tokens (
+                    id TEXT PRIMARY KEY,
+                    org_id TEXT NOT NULL REFERENCES orgs(id),
+                    name TEXT NOT NULL,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    revoked_at DOUBLE PRECISION
+                );
+                CREATE TABLE policies (
+                    org_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    base TEXT NOT NULL,
+                    policy_text TEXT NOT NULL,
+                    display TEXT NOT NULL,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    PRIMARY KEY (org_id, name, version)
+                );
+                CREATE TABLE modelspec_versions (
+                    org_id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    version TEXT NOT NULL,
+                    spec_json TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    created_at DOUBLE PRECISION NOT NULL,
+                    PRIMARY KEY (org_id, name, version)
+                );
+                CREATE TABLE org_model_bindings (
+                    org_id TEXT NOT NULL,
+                    model_name TEXT NOT NULL,
+                    spec_version TEXT NOT NULL,
+                    endpoint TEXT,
+                    credential_ref TEXT,
+                    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+                    PRIMARY KEY (org_id, model_name)
+                );
+                INSERT INTO orgs (id, display_name, created_at)
+                VALUES ('legacy-org', 'Legacy', 1.0);
+                """
             )
-            second = run_postgres_migrations(conn, migrations=[extra])
-            assert second == ["20261121_170000"]
-            assert run_postgres_migrations(conn, migrations=[extra]) == []
-        finally:
-            conn.execute("SET search_path TO public")
-            conn.execute(
-                sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema))
-            )
+        )
+    assert run_migrations(isolated_engine) == _head_revisions()
+    with isolated_engine.connect() as conn:
+        command.check(build_alembic_config(conn))
+        assert conn.execute(text("SELECT id FROM orgs")).scalars().all() == ["legacy-org"]
 
 
 def test_postgres_concurrent_policy_upsert_across_pool(store):
@@ -177,3 +237,18 @@ def test_postgres_concurrent_policy_upsert_across_pool(store):
     latest = store.get_policy(org_id, "concurrent-pol")
     assert latest is not None
     assert latest["version"] == 6
+
+
+def test_postgres_concurrent_seed_tokens_from_map(store):
+    org_id = f"pg-seed-{uuid.uuid4().hex[:8]}"
+    secret = f"secret-{uuid.uuid4().hex}"
+
+    def seed(_: int) -> int:
+        return store.seed_tokens_from_map({secret: org_id}, pepper="pepper")
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        counts = list(pool.map(seed, range(6)))
+
+    assert sum(counts) == 1
+    assert store.get_org(org_id) is not None
+    assert len(store.list_api_tokens(org_id)) == 1

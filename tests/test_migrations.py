@@ -1,14 +1,22 @@
 from __future__ import annotations
 
-from pigeon.store.migrations import load_postgres_migrations
+from alembic import command
+from alembic.script import ScriptDirectory
+
+from pigeon.store import SqliteStore
+from pigeon.store.migrations import BASELINE_REVISION, build_alembic_config
 
 
-def test_load_postgres_migrations_returns_ordered_initial():
-    migrations = load_postgres_migrations()
-    assert migrations
-    assert migrations[0].version == "20261121_165700"
-    assert migrations[0].name == "initial"
-    assert "CREATE TABLE IF NOT EXISTS orgs" in migrations[0].sql
-    versions = [m.version for m in migrations]
-    assert versions == sorted(versions)
-    assert len(versions) == len(set(versions))
+def test_alembic_history_is_linear_from_baseline():
+    script = ScriptDirectory.from_config(build_alembic_config())
+    assert script.get_bases() == [BASELINE_REVISION]
+    assert len(script.get_heads()) == 1
+
+
+def test_sqlite_migrations_match_schema_metadata(tmp_path):
+    store = SqliteStore(tmp_path / "check.db", seed=False)
+    try:
+        with store.engine.connect() as conn:
+            command.check(build_alembic_config(conn))
+    finally:
+        store.close()
