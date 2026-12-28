@@ -29,9 +29,11 @@ import {
   api,
   ApiError,
   type CredentialItem,
+  type InferenceCallConfig,
   type ModelCatalogItem,
   type ModelSpecCreatePayload,
 } from '@/lib/api';
+import { BindingCallSettings } from './BindingCallSettings';
 
 interface ModelsPageProps {
   canWrite: boolean;
@@ -59,6 +61,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
   const [endpoint, setEndpoint] = useState('');
   const [credRef, setCredRef] = useState(NO_CREDENTIAL);
   const [savingBinding, setSavingBinding] = useState(false);
+  const [savingCallSettings, setSavingCallSettings] = useState(false);
 
   // Advanced (New Version / Add Model) Form + YAML state
   const [loadingSpec, setLoadingSpec] = useState(false);
@@ -86,7 +89,12 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
 
   // The API requires credentials:manage whenever credential_ref is sent, including unchanged.
   const lockedByCredential = !canReadCredentials && Boolean(editingModel?.credentialRef);
-  const busy = savingBinding || savingSpec;
+  const busy = savingBinding || savingSpec || savingCallSettings;
+
+  function updateCallSettings(modelId: string, callConfig: InferenceCallConfig) {
+    setModels((items) => items.map((item) => item.id === modelId ? { ...item, callConfig } : item));
+    setEditingModel((item) => item?.id === modelId ? { ...item, callConfig } : item);
+  }
 
   async function refresh() {
     setLoading(true);
@@ -407,7 +415,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
             </DialogTitle>
             <DialogDescription>
               {editingModel
-                ? 'Update endpoint & credential bindings, or publish a new immutable spec version.'
+                ? 'Update the model binding and call settings, or publish a new immutable spec version.'
                 : 'Register a new model spec using the form or raw YAML.'}
             </DialogDescription>
           </DialogHeader>
@@ -416,6 +424,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
             <div className="flex border-b border-slate-200 gap-1">
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => handleSelectTab('binding')}
                 className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
                   editTab === 'binding'
@@ -427,6 +436,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
               </button>
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => handleSelectTab('spec')}
                 className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
                   editTab === 'spec'
@@ -497,7 +507,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
                 ) : (
                   <Text size="SM" className="text-muted-foreground">
                     {lockedByCredential
-                      ? `Bound to "${editingModel.credentialRef}". Changing this model requires the Credentials scope.`
+                      ? `Bound to "${editingModel.credentialRef}". Changing the version or endpoint requires the Credentials scope.`
                       : 'None. Binding a credential requires the Credentials scope.'}
                   </Text>
                 )}
@@ -509,7 +519,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
                   variant="outline"
                   color="gray"
                   size="sm"
-                  disabled={savingBinding}
+                  disabled={busy}
                   onClick={() => setModalOpen(false)}
                 >
                   Cancel
@@ -519,7 +529,7 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
                   color="indigo"
                   size="sm"
                   loading={savingBinding}
-                  disabled={lockedByCredential}
+                  disabled={lockedByCredential || savingCallSettings}
                 >
                   Save Binding
                 </Button>
@@ -812,6 +822,15 @@ export function ModelsPage({ canWrite, canReadCredentials }: ModelsPageProps) {
                 </div>
               )}
             </div>
+          )}
+          {editingModel && editTab === 'binding' && (
+            <BindingCallSettings
+              key={editingModel.id}
+              model={editingModel}
+              disabled={savingBinding}
+              onBusyChange={setSavingCallSettings}
+              onSaved={(config) => updateCallSettings(editingModel.id, config)}
+            />
           )}
         </DialogContent>
       </Dialog>

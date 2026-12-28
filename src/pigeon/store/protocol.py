@@ -111,6 +111,10 @@ class StoreProtocol(Protocol):
 
     def get_binding(self, org_id: str, name: str) -> Optional[dict]: ...
 
+    def update_binding_call_config(
+        self, org_id: str, name: str, call_config: InferenceConfig
+    ) -> bool: ...
+
     def upsert_policy(
         self, org_id: str, name: str, base: str, policy_text: str, display: str
     ) -> int: ...

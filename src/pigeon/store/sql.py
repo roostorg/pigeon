@@ -640,6 +640,21 @@ class SqlStore:
             row = conn.execute(stmt).mappings().first()
         return self._binding_dict(row) if row else None
 
+    def update_binding_call_config(
+        self, org_id: str, name: str, call_config: InferenceConfig
+    ) -> bool:
+        stmt = (
+            update(org_model_bindings)
+            .where(
+                org_model_bindings.c.org_id == org_id,
+                org_model_bindings.c.model_name == name,
+                org_model_bindings.c.enabled.is_(True),
+            )
+            .values(call_config=call_config.model_dump(exclude_none=True) or None)
+        )
+        with self._engine.begin() as conn:
+            return conn.execute(stmt).rowcount > 0
+
     def upsert_policy(
         self, org_id: str, name: str, base: str, policy_text: str, display: str
     ) -> int:

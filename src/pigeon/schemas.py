@@ -92,6 +92,19 @@ class ModelSpecImport(BaseModel):
     dry_run: bool = False
 
 
+class BindingCallConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    call_config: InferenceConfig
+
+
+class BindingCallConfigImport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=8_192)
+    dry_run: bool = False
+
+
 # ---- Classify (POST /v1/classify) ----
 
 
