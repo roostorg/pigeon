@@ -6,7 +6,9 @@ from typing import Any, Optional
 
 import httpx
 
+from ..inference_config import InferenceBinding
 from ..modelspecs import ModelSpec
+from .inference_calls import InferenceCalls
 from .sidecar import score_policy_via_sidecar
 
 _MEDIA_MAX_BYTES = 10_000_000
@@ -133,12 +135,14 @@ class TransformersProvider:
         self,
         media_max_bytes: int = _MEDIA_MAX_BYTES,
         sidecar_transport: Optional[httpx.AsyncBaseTransport] = None,
+        calls: InferenceCalls | None = None,
     ) -> None:
         # model id -> (processor, tokenizer, model, device, yes_ids, no_ids)
         self._loaded: dict[str, tuple] = {}
         self._media_max_bytes = media_max_bytes
         # Only used to inject a MockTransport in tests; None uses the real network.
         self._sidecar_transport = sidecar_transport
+        self._calls = calls if calls is not None else InferenceCalls()
 
     def _load(self, model_id: str) -> tuple:
         cached = self._loaded.get(model_id)
@@ -170,7 +174,8 @@ class TransformersProvider:
         return entry
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> list[tuple[str, float]]:
         import torch
 
@@ -201,7 +206,8 @@ class TransformersProvider:
         return [("yes", z_yes), ("no", z_no)]
 
     async def run_chat(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> str:
         raise NotImplementedError(
             "TransformersProvider is scored via first-token logprobs; use parser "
@@ -215,6 +221,7 @@ class TransformersProvider:
         text: Optional[str],
         media_url: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> Any:
         raise NotImplementedError(
             "TransformersProvider does not serve HF classifier endpoints."
@@ -227,6 +234,7 @@ class TransformersProvider:
         text: Optional[str],
         policy: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> float:
         # Shares the live provider's sidecar helper so one local Pigeon can serve both
         # in-process Shieldstral (images) and a serving=sidecar text model at once.
@@ -234,6 +242,8 @@ class TransformersProvider:
             mf,
             text=text,
             policy=policy,
+            calls=self._calls,
+            binding=binding,
             transport=self._sidecar_transport,
             api_key=api_key,
         )
@@ -245,6 +255,7 @@ class TransformersProvider:
         content: Optional[str],
         policies: dict[str, str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> dict[str, float]:
         raise NotImplementedError(
             "TransformersProvider does not call remote System One endpoints; use the live provider."

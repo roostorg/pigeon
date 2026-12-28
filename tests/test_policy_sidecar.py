@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from pigeon.modelspecs import ModelSpec
+from pigeon.providers.inference_calls import InferenceError
 from pigeon.providers.litellm_provider import LiteLLMProvider
 
 _SPEC = yaml.safe_load(
@@ -73,24 +74,27 @@ async def test_sidecar_does_not_follow_redirects():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(302, headers={"location": "http://169.254.169.254/score"})
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(InferenceError) as failure:
         await _provider(handler).run_policy_sidecar(_mf(), text="x", policy="p")
+    assert failure.value.status == 502
 
 
-async def test_sidecar_missing_score_is_value_error():
+async def test_sidecar_missing_score_is_bad_gateway():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"status": "ok"})
 
-    with pytest.raises(ValueError, match="no numeric score"):
+    with pytest.raises(InferenceError) as failure:
         await _provider(handler).run_policy_sidecar(_mf(), text="x", policy="p")
+    assert failure.value.status == 502
 
 
-async def test_sidecar_non_numeric_score_is_value_error():
+async def test_sidecar_non_numeric_score_is_bad_gateway():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"score": "high"})
 
-    with pytest.raises(ValueError, match="no numeric score"):
+    with pytest.raises(InferenceError) as failure:
         await _provider(handler).run_policy_sidecar(_mf(), text="x", policy="p")
+    assert failure.value.status == 502
 
 
 async def test_sidecar_score_is_clamped():

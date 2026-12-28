@@ -4,10 +4,10 @@ from typing import Optional
 
 import httpx
 
+from ..inference_config import InferenceBinding
 from ..modelspecs import ModelSpec
 from ..urls import validate_inference_endpoint
-
-_SIDECAR_TIMEOUT_S = 30.0
+from .inference_calls import InferenceCalls, InferenceError, response_json
 
 
 async def score_policy_via_sidecar(
@@ -15,7 +15,8 @@ async def score_policy_via_sidecar(
     *,
     text: Optional[str],
     policy: Optional[str],
-    timeout_s: float = _SIDECAR_TIMEOUT_S,
+    calls: InferenceCalls,
+    binding: InferenceBinding | None = None,
     transport: Optional[httpx.AsyncBaseTransport] = None,
     api_key: Optional[str] = None,
 ) -> float:
@@ -32,14 +33,16 @@ async def score_policy_via_sidecar(
     url = validate_inference_endpoint(endpoint).rstrip("/") + "/score"
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     async with httpx.AsyncClient(
-        timeout=timeout_s, follow_redirects=False, transport=transport
+        follow_redirects=False, transport=transport
     ) as client:
-        response = await client.post(
-            url, json={"policy": policy or "", "content": text or ""}, headers=headers
-        )
-        response.raise_for_status()
-        body = response.json()
+        async def attempt(remaining: float) -> object:
+            return response_json(await client.post(
+                url, json={"policy": policy or "", "content": text or ""},
+                headers=headers, timeout=remaining,
+            ))
+
+        body = await calls.run(attempt, binding=binding)
     score = body.get("score") if isinstance(body, dict) else None
     if not isinstance(score, (int, float)):
-        raise ValueError(f"model '{mf.name}': sidecar returned no numeric score")
+        raise InferenceError(502)
     return min(1.0, max(0.0, float(score)))

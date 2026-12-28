@@ -27,6 +27,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 
+from ..inference_config import InferenceConfig
 from ..modelspecs import ModelSpec, load_modelspecs
 from ..tokens import normalize_scopes, parse_stored_scopes
 from .errors import DuplicateError
@@ -574,27 +575,35 @@ class SqlStore:
         version: Optional[str] = None,
         endpoint: Optional[str] = None,
         credential_ref: Optional[str] = None,
+        *,
+        call_config: InferenceConfig | None = None,
     ) -> None:
         self.ensure_org_catalog(org_id)
         spec = self.get_modelspec(org_id, modelspec, version)
         if spec is None:
             raise KeyError(f"unknown model spec '{modelspec}@{version}'")
+        serialized_config = call_config.model_dump(exclude_none=True) if call_config else None
         insert_stmt = self._dialect_insert(org_model_bindings).values(
             org_id=org_id,
             model_name=modelspec,
             spec_version=spec.version,
             endpoint=endpoint,
             credential_ref=credential_ref,
+            call_config=serialized_config or None,
             enabled=True,
         )
+        updates = {
+            "spec_version": insert_stmt.excluded.spec_version,
+            "endpoint": insert_stmt.excluded.endpoint,
+            "credential_ref": insert_stmt.excluded.credential_ref,
+            "enabled": True,
+        }
+        # Older clients that repin a version do not send this object.
+        if call_config is not None:
+            updates["call_config"] = insert_stmt.excluded.call_config
         upsert_stmt = insert_stmt.on_conflict_do_update(
             index_elements=["org_id", "model_name"],
-            set_={
-                "spec_version": insert_stmt.excluded.spec_version,
-                "endpoint": insert_stmt.excluded.endpoint,
-                "credential_ref": insert_stmt.excluded.credential_ref,
-                "enabled": True,
-            },
+            set_=updates,
         )
         with self._engine.begin() as conn:
             conn.execute(upsert_stmt)

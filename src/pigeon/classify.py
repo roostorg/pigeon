@@ -5,6 +5,7 @@ import re
 from typing import Optional
 
 from .credentials import CredentialCipher
+from .inference_config import InferenceBinding
 from .modelspecs import ModelSpec
 from .parsing import (
     parse_chat_verdict,
@@ -113,6 +114,10 @@ async def classify(
     mf = resolved.modelspec
     effective_policy = resolved.bound_policy if resolved.bound_policy is not None else policy
     text = _merge_thread_context(text, context)
+    binding = (
+        InferenceBinding(org_id, mf.name, resolved.call_config)
+        if resolved.call_config is not None else None
+    )
 
     api_key: Optional[str] = None
     if resolved.credential_ref is not None:
@@ -143,7 +148,7 @@ async def classify(
         # A single `policy` is just a one-question batch keyed "verdict".
         questions = policies if policies is not None else {"verdict": effective_policy or ""}
         scores = await provider.run_system_one(
-            mf, content=text, policies=questions, api_key=api_key
+            mf, content=text, policies=questions, api_key=api_key, binding=binding
         )
         results = [
             ClassifyResult(label=qid, score=scores[qid])
@@ -164,7 +169,7 @@ async def classify(
 
     if mf.format == "classifier":
         raw = await provider.run_classifier(
-            mf, text=text, media_url=media_url, api_key=api_key
+            mf, text=text, media_url=media_url, api_key=api_key, binding=binding
         )
         scores = _apply_classifier_parser(mf, raw)
         wanted = mf.labels or list(scores.keys())
@@ -183,18 +188,18 @@ async def classify(
         if mf.serving == "sidecar":
             label = mf.labels[0] if mf.labels else "verdict"
             score = await provider.run_policy_sidecar(
-                mf, text=text, policy=effective_policy, api_key=api_key
+                mf, text=text, policy=effective_policy, api_key=api_key, binding=binding
             )
             return resolved.version, [ClassifyResult(label=label, score=score)]
         messages = build_prompt(mf, text=text, policy=effective_policy, media_url=media_url)
         if mf.parser.type == "logprob_yesno":
             top_logprobs = await provider.run_chat_top_logprobs(
-                mf, messages, api_key=api_key
+                mf, messages, api_key=api_key, binding=binding
             )
             label = mf.labels[0] if mf.labels else "verdict"
             scores = {label: score_from_yesno_logprobs(top_logprobs)}
         else:
-            content = await provider.run_chat(mf, messages, api_key=api_key)
+            content = await provider.run_chat(mf, messages, api_key=api_key, binding=binding)
             scores = _apply_chat_parser(mf, content)
         results = [ClassifyResult(label=lbl, score=score) for lbl, score in scores.items()]
 

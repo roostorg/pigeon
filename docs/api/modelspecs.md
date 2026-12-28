@@ -51,15 +51,32 @@ Imports one or more specs from a YAML document.
 
 `POST /v1/modelspecs/{name}/enable`
 
-Pins the org to a specific version of a spec, optionally overriding its endpoint or credential.
+Pins the org to a specific version of a spec, optionally overriding its endpoint,
+credential, or remote inference settings.
 
 ```json
-{ "version": "3", "endpoint": "https://your-endpoint/...", "credential_ref": null }
+{
+  "version": "3",
+  "endpoint": "https://inference.example.com/v1",
+  "credential_ref": null,
+  "call_config": { "timeout_s": 10, "max_retries": 1, "max_concurrency": 4 }
+}
 ```
 
 Returns `{"name": "...", "version": "...", "enabled": true}`.
 
+`call_config` is saved on the org’s binding, not on the immutable spec. Policies
+using that model inherit it. Omit the object (or send `null`) to leave the existing
+settings unchanged. Send an object to replace the overrides; omitted or null
+fields use the deployment defaults. Send `{}` to clear all overrides. The catalog
+returns the saved overrides as `callConfig` (`null` when unset).
+
+- `timeout_s`: total remote inference budget, in seconds (`0 < timeout_s ≤ 120`).
+- `max_retries`: extra attempts on eligible failures (`0–3`; `0` disables retry).
+- `max_concurrency`: simultaneous attempts allowed for this org and model per worker (`1–256`, still subject to the worker-wide cap).
+
 - `404`: the spec or version is not found.
+- `422`: invalid inference settings or an unknown credential reference.
 
 ## Export a spec
 

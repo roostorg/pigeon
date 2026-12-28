@@ -9,6 +9,7 @@ from alembic import command
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
 
+from pigeon.inference_config import InferenceConfig
 from pigeon.modelspecs import ModelSpec
 from pigeon.store import DuplicateError, create_store
 from pigeon.store.migrations import build_alembic_config, run_migrations
@@ -131,10 +132,22 @@ def test_postgres_policy_versions_enable_and_delete(store):
     latest = store.get_policy(org_id, "harass")
     assert latest is not None
     assert latest["version"] == 2
-    store.enable(org_id, "cope-b-a4b", "1", endpoint="https://example.test/infer")
+    store.enable(
+        org_id, "cope-b-a4b", "1", endpoint="https://example.test/infer",
+        call_config=InferenceConfig(timeout_s=5, max_retries=0, max_concurrency=2),
+    )
     binding = store.get_binding(org_id, "cope-b-a4b")
     assert binding is not None
     assert binding["endpoint"] == "https://example.test/infer"
+    expected_config = {"timeout_s": 5, "max_retries": 0, "max_concurrency": 2}
+    assert binding["call_config"] == expected_config
+    store.enable(org_id, "cope-b-a4b", "1", endpoint="https://example.test/infer")
+    assert store.get_binding(org_id, "cope-b-a4b")["call_config"] == expected_config
+    store.enable(
+        org_id, "cope-b-a4b", "1", endpoint="https://example.test/infer",
+        call_config=InferenceConfig(),
+    )
+    assert store.get_binding(org_id, "cope-b-a4b")["call_config"] is None
     assert binding["enabled"] is True
     store.delete_policies(org_id, "harass")
     assert store.get_policy(org_id, "harass") is None

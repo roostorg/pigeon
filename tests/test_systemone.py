@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from pigeon.modelspecs import ModelSpec
+from pigeon.providers.inference_calls import InferenceError
 from pigeon.providers.litellm_provider import LiteLLMProvider
 
 _SPEC = yaml.safe_load(
@@ -120,12 +121,13 @@ async def test_system_one_clamps_and_drops_unanswered():
     assert scores == {"a": 1.0, "b": 0.0}
 
 
-async def test_system_one_missing_answers_is_value_error():
+async def test_system_one_missing_answers_is_bad_gateway():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"usage": {"input_tokens": 1}})
 
-    with pytest.raises(ValueError, match="no answers"):
+    with pytest.raises(InferenceError) as failure:
         await _provider(handler).run_system_one(_mf(), content="x", policies={"a": "p"})
+    assert failure.value.status == 502
 
 
 async def test_system_one_rejects_blocked_endpoint():

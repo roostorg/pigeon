@@ -6,6 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from .providers.inference_calls import (
+    DEFAULT_INFERENCE_MAX_CONCURRENCY,
+    DEFAULT_INFERENCE_MAX_RETRIES,
+    DEFAULT_INFERENCE_TIMEOUT_S,
+    validate_inference_limits,
+)
+
 DEFAULT_DEV_TOKEN = "dev-token"
 DEFAULT_DEV_ORG = "dev-org"
 
@@ -21,14 +28,18 @@ DEFAULT_DEV_TOKEN_PEPPER = "dev-token-pepper"
 DEFAULT_DEV_CREDENTIAL_KEY = "dev-credential-key"
 
 
-def _positive_int_env(name: str, default: int) -> int:
+def _int_env(name: str, default: int) -> int:
     raw = os.environ.get(name)
     if raw is None or raw.strip() == "":
         return default
     try:
-        value = int(raw, 10)
+        return int(raw, 10)
     except ValueError as exc:
         raise ValueError(f"{name} must be an integer") from exc
+
+
+def _positive_int_env(name: str, default: int) -> int:
+    value = _int_env(name, default)
     if value < 1:
         raise ValueError(f"{name} must be a positive integer")
     return value
@@ -64,8 +75,14 @@ class Settings:
     db_pool_max: int = DEFAULT_DB_POOL_MAX
     db_pool_timeout: float = DEFAULT_DB_POOL_TIMEOUT
     credential_key: str = ""
+    inference_timeout_s: float = DEFAULT_INFERENCE_TIMEOUT_S
+    inference_max_retries: int = DEFAULT_INFERENCE_MAX_RETRIES
+    inference_max_concurrency: int = DEFAULT_INFERENCE_MAX_CONCURRENCY
 
     def __post_init__(self) -> None:
+        validate_inference_limits(
+            self.inference_timeout_s, self.inference_max_retries, self.inference_max_concurrency
+        )
         if self.environment not in ENVIRONMENTS:
             raise ValueError(
                 f"PIGEON_ENV must be one of {', '.join(ENVIRONMENTS)}, got '{self.environment}'"
@@ -196,5 +213,14 @@ class Settings:
             credential_key=os.environ.get(
                 "PIGEON_CREDENTIAL_KEY",
                 DEFAULT_DEV_CREDENTIAL_KEY if environment == "development" else "",
+            ),
+            inference_timeout_s=_positive_float_env(
+                "PIGEON_INFERENCE_TIMEOUT_S", DEFAULT_INFERENCE_TIMEOUT_S
+            ),
+            inference_max_retries=_int_env(
+                "PIGEON_INFERENCE_MAX_RETRIES", DEFAULT_INFERENCE_MAX_RETRIES
+            ),
+            inference_max_concurrency=_int_env(
+                "PIGEON_INFERENCE_MAX_CONCURRENCY", DEFAULT_INFERENCE_MAX_CONCURRENCY
             ),
         )
