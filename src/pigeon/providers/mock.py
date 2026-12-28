@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from ..inference_config import InferenceBinding
 from ..modelspecs import ModelSpec
 
 _VIOLATING = ("harass", "kill", "hate", "abuse", "threat", "violat")
@@ -35,13 +36,15 @@ class MockProvider:
     """Deterministic provider for local dev and tests. No network, no model."""
 
     async def run_chat(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> str:
         content = messages[-1]["content"] if messages else ""
         return "0.9" if _looks_violating(content) else "0.05"
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> list[tuple[str, float]]:
         content = messages[-1]["content"] if messages else ""
         # Skew the yes/no logprobs so softmax lands near 0.9 / 0.1.
@@ -56,6 +59,7 @@ class MockProvider:
         text: Optional[str],
         media_url: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> Any:
         hit = _looks_violating(text)
         primary = mf.labels[0] if mf.labels else "verdict"
@@ -74,6 +78,7 @@ class MockProvider:
         text: Optional[str],
         policy: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> float:
         # Same deterministic scoring as the other paths; no sidecar process needed.
         return 0.9 if _looks_violating(text) else 0.05
@@ -85,6 +90,7 @@ class MockProvider:
         content: Optional[str],
         policies: dict[str, str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> dict[str, float]:
         score = 0.9 if _looks_violating(content) else 0.05
         return {pid: score for pid in policies}

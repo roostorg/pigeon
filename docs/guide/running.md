@@ -61,6 +61,9 @@ Pigeon is configured entirely through environment variables. `.env.example` is t
 | `PIGEON_TOKENS_FILE` | (none) | Path to a JSON tokens file (for Docker secrets) instead of `PIGEON_TOKENS`. |
 | `PIGEON_SEED_MODELSPECS` | (none) | Set to `1` to import any missing YAML spec versions into existing orgs on startup. |
 | `PIGEON_MEDIA_MAX_BYTES` | `10000000` | Max bytes the `live` provider downloads from a classify `mediaUrl`. |
+| `PIGEON_INFERENCE_TIMEOUT_S` | `30` | Remote inference deadline in seconds, including queueing, retries, and backoff (greater than 0, up to 120). |
+| `PIGEON_INFERENCE_MAX_RETRIES` | `2` | Default extra attempts after eligible remote failures (0–3). |
+| `PIGEON_INFERENCE_MAX_CONCURRENCY` | `16` | Worker-wide cap on simultaneous remote attempts (1–256); individual model bindings can set a lower cap. |
 
 In production, generate secrets with:
 

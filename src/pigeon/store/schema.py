@@ -8,6 +8,7 @@ from sqlalchemy import (
     Double,
     ForeignKey,
     Integer,
+    JSON,
     MetaData,
     Table,
     Text,
@@ -93,5 +94,6 @@ org_model_bindings = Table(
     Column("spec_version", Text, nullable=False),
     Column("endpoint", Text, nullable=True),
     Column("credential_ref", Text, nullable=True),
+    Column("call_config", JSON(none_as_null=True), nullable=True),
     Column("enabled", Boolean, nullable=False, server_default=true()),
 )

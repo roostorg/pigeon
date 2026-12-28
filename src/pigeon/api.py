@@ -19,6 +19,7 @@ from .auth import (
 from .classify import classify
 from .credentials import CredentialCipher, CredentialCryptoError
 from .providers.base import ProviderClient
+from .providers.inference_calls import InferenceError
 from .registry import Registry
 from .schemas import (
     ClassifyRequest,
@@ -240,11 +241,11 @@ def build_router(
         """List available model specs in the caller's org, including model-card links."""
         org = require_org(auth, "models:read", "classify")
         models = registry.list_models(org)
-        # Binding details (internal endpoint URLs, credential names) are for model
+        # Binding details (endpoints, credentials, call limits) are for model
         # administrators; classify-only callers just need what they can call.
         if not has_any_scope(auth.scopes, ("models:read", "models:write")):
             models = [
-                m.model_copy(update={"endpoint": None, "credentialRef": None})
+                m.model_copy(update={"endpoint": None, "credentialRef": None, "callConfig": None})
                 for m in models
             ]
         return ModelsResponse(models=models)
@@ -278,7 +279,8 @@ def build_router(
                 )
         try:
             registry.store.enable(
-                org, name, body.version, body.endpoint, body.credential_ref
+                org, name, body.version, body.endpoint, body.credential_ref,
+                call_config=body.call_config,
             )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
@@ -355,6 +357,15 @@ def build_router(
                 status_code=500,
                 detail="configured credential could not be decrypted",
             )
+        except InferenceError as exc:
+            raise HTTPException(
+                status_code=exc.status,
+                detail={
+                    502: "inference provider failed",
+                    503: "inference provider temporarily unavailable",
+                    504: "inference provider timed out",
+                }[exc.status],
+            ) from None
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc))
         name = req.model.split("@", 1)[0]

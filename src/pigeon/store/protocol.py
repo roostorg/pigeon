@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional, Protocol
 
+from ..inference_config import InferenceConfig
 from ..modelspecs import ModelSpec
 
 
@@ -102,6 +103,8 @@ class StoreProtocol(Protocol):
         version: Optional[str] = None,
         endpoint: Optional[str] = None,
         credential_ref: Optional[str] = None,
+        *,
+        call_config: InferenceConfig | None = None,
     ) -> None: ...
 
     def enabled_bindings(self, org_id: str) -> list[dict]: ...

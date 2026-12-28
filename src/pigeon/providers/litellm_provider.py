@@ -7,8 +7,16 @@ from urllib.parse import urlparse
 
 import httpx
 
+from ..inference_config import InferenceBinding
 from ..modelspecs import ModelSpec
 from ..urls import validate_inference_endpoint, validate_media_url
+from .inference_calls import (
+    DEFAULT_INFERENCE_TIMEOUT_S,
+    InferenceCalls,
+    InferenceError,
+    response_json,
+    status_error,
+)
 from .sidecar import score_policy_via_sidecar
 
 # System One asks each policy as a yes/no (noul) question; the answer is a probability.
@@ -55,54 +63,84 @@ class LiteLLMProvider:
 
     def __init__(
         self,
-        timeout_s: float = 30.0,
+        timeout_s: float = DEFAULT_INFERENCE_TIMEOUT_S,
         media_max_bytes: int = 10_000_000,
         transport: Optional[httpx.AsyncBaseTransport] = None,
+        calls: InferenceCalls | None = None,
     ):
-        self._timeout = timeout_s
+        self._calls = calls if calls is not None else InferenceCalls(timeout_s=timeout_s)
         self._media_max_bytes = media_max_bytes
         # Test seam: lets unit tests serve HTTP paths via httpx.MockTransport.
         self._transport = transport
 
-    async def run_chat(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
-    ) -> str:
+    async def _chat(
+        self, mf: ModelSpec, messages: list[dict], api_key: Optional[str],
+        binding: InferenceBinding | None, **options: Any,
+    ) -> Any:
         import litellm
+        import openai
 
         kwargs: dict[str, Any] = {
             "model": _litellm_model(mf),
             "messages": messages,
             "temperature": 0,
-            "timeout": self._timeout,
+            "max_retries": 0,
+            "num_retries": 0,
+            **options,
         }
         if mf.model.endpoint:
             kwargs["api_base"] = validate_inference_endpoint(mf.model.endpoint)
         if api_key is not None:
             kwargs["api_key"] = api_key
-        response = await litellm.acompletion(**kwargs)
-        return response.choices[0].message.content or ""
+
+        async def attempt(remaining: float) -> Any:
+            try:
+                return await litellm.acompletion(timeout=remaining, **kwargs)
+            except openai.APITimeoutError as exc:
+                # LiteLLM wraps an explicit upstream 504 in the same class as
+                # socket timeouts. Only the HTTP response is retryable.
+                if getattr(exc, "status_code", None) == 504:
+                    response = getattr(exc, "response", None)
+                    raise status_error(504, getattr(response, "headers", None)) from None
+                raise InferenceError(504) from None
+            except openai.APIConnectionError:
+                # The SDK may wrap a failure that occurred after sending the request.
+                raise InferenceError(502) from None
+            except openai.APIError as exc:
+                response = getattr(exc, "response", None)
+                status = (
+                    getattr(exc, "provider_status_code", None)
+                    or getattr(exc, "status_code", None)
+                )
+                raise status_error(status, getattr(response, "headers", None)) from None
+
+        return await self._calls.run(attempt, binding=binding)
+
+    async def run_chat(
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
+    ) -> str:
+        response = await self._chat(mf, messages, api_key, binding)
+        try:
+            content = response.choices[0].message.content
+        except (AttributeError, IndexError, TypeError):
+            raise InferenceError(502) from None
+        if content is not None and not isinstance(content, str):
+            raise InferenceError(502)
+        return content or ""
 
     async def run_chat_top_logprobs(
-        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None
+        self, mf: ModelSpec, messages: list[dict], *, api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> list[tuple[str, float]]:
-        import litellm
-
-        kwargs: dict[str, Any] = {
-            "model": _litellm_model(mf),
-            "messages": messages,
-            "temperature": 0,
-            "max_tokens": 1,
-            "logprobs": True,
-            "top_logprobs": 20,
-            "timeout": self._timeout,
-        }
-        if mf.model.endpoint:
-            kwargs["api_base"] = validate_inference_endpoint(mf.model.endpoint)
-        if api_key is not None:
-            kwargs["api_key"] = api_key
-        response = await litellm.acompletion(**kwargs)
-        entries = response.choices[0].logprobs.content[0].top_logprobs
-        return [(entry.token, entry.logprob) for entry in entries]
+        response = await self._chat(
+            mf, messages, api_key, binding, max_tokens=1, logprobs=True, top_logprobs=20
+        )
+        try:
+            entries = response.choices[0].logprobs.content[0].top_logprobs
+            return [(entry.token, entry.logprob) for entry in entries]
+        except (AttributeError, IndexError, TypeError):
+            raise InferenceError(502) from None
 
     async def run_classifier(
         self,
@@ -111,6 +149,7 @@ class LiteLLMProvider:
         text: Optional[str],
         media_url: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> Any:
         url = mf.model.endpoint
         if not url:
@@ -119,34 +158,41 @@ class LiteLLMProvider:
             )
         url = validate_inference_endpoint(url)
         auth_headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        deadline = self._calls.deadline(binding)
         async with httpx.AsyncClient(
-            timeout=self._timeout, follow_redirects=False, transport=self._transport
+            follow_redirects=False, transport=self._transport
         ) as client:
             if media_url is not None:
                 safe_media = validate_media_url(media_url)
-                media = await client.get(safe_media)
-                media.raise_for_status()
-                # Cap downloaded media to avoid unbounded memory use.
-                if len(media.content) > self._media_max_bytes:
-                    raise ValueError(
-                        f"mediaUrl response exceeds {self._media_max_bytes} bytes"
-                    )
-                response = await client.post(
-                    url,
-                    content=media.content,
-                    headers={
+
+                async def fetch_media(remaining: float) -> httpx.Response:
+                    media = await client.get(safe_media, timeout=remaining)
+                    media.raise_for_status()
+                    if len(media.content) > self._media_max_bytes:
+                        raise ValueError(
+                            f"mediaUrl response exceeds {self._media_max_bytes} bytes"
+                        )
+                    return media
+
+                media = await self._calls.run(
+                    fetch_media, deadline=deadline, retry=False, binding=binding
+                )
+                request = {
+                    "content": media.content,
+                    "headers": {
                         "Content-Type": media.headers.get(
                             "content-type", "application/octet-stream"
                         ),
                         **auth_headers,
                     },
-                )
+                }
             else:
-                response = await client.post(
-                    url, json={"inputs": text or ""}, headers=auth_headers
-                )
-            response.raise_for_status()
-            return response.json()
+                request = {"json": {"inputs": text or ""}, "headers": auth_headers}
+
+            async def attempt(remaining: float) -> Any:
+                return response_json(await client.post(url, timeout=remaining, **request))
+
+            return await self._calls.run(attempt, deadline=deadline, binding=binding)
 
     async def run_policy_sidecar(
         self,
@@ -155,12 +201,14 @@ class LiteLLMProvider:
         text: Optional[str],
         policy: Optional[str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> float:
         return await score_policy_via_sidecar(
             mf,
             text=text,
             policy=policy,
-            timeout_s=self._timeout,
+            calls=self._calls,
+            binding=binding,
             transport=self._transport,
             api_key=api_key,
         )
@@ -172,6 +220,7 @@ class LiteLLMProvider:
         content: Optional[str],
         policies: dict[str, str],
         api_key: Optional[str] = None,
+        binding: InferenceBinding | None = None,
     ) -> dict[str, float]:
         endpoint = mf.model.endpoint
         if not endpoint:
@@ -200,14 +249,17 @@ class LiteLLMProvider:
             if key and host in _system_one_key_hosts():
                 headers["Authorization"] = f"Bearer {key}"
         async with httpx.AsyncClient(
-            timeout=self._timeout, follow_redirects=False, transport=self._transport
+            follow_redirects=False, transport=self._transport
         ) as client:
-            response = await client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            body = response.json()
+            async def attempt(remaining: float) -> Any:
+                return response_json(
+                    await client.post(url, json=payload, headers=headers, timeout=remaining)
+                )
+
+            body = await self._calls.run(attempt, binding=binding)
         answers = body.get("answers") if isinstance(body, dict) else None
         if not isinstance(answers, dict):
-            raise ValueError(f"model '{mf.name}': System One response had no answers")
+            raise InferenceError(502)
         scores: dict[str, float] = {}
         for pid in policies:
             answer = answers.get(pid)

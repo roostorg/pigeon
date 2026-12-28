@@ -13,6 +13,7 @@ from .api import build_router
 from .auth import make_auth
 from .credentials import CredentialCipher
 from .providers.base import ProviderClient
+from .providers.inference_calls import InferenceCalls
 from .providers.mock import MockProvider
 from .registry import Registry
 from .settings import Settings
@@ -20,15 +21,20 @@ from .store import create_store
 
 
 def _make_provider(settings: Settings) -> ProviderClient:
+    if settings.provider not in {"live", "local"}:
+        return MockProvider()
+    calls = InferenceCalls(
+        settings.inference_timeout_s,
+        settings.inference_max_retries,
+        settings.inference_max_concurrency,
+    )
     if settings.provider == "live":
         from .providers.litellm_provider import LiteLLMProvider
 
-        return LiteLLMProvider(media_max_bytes=settings.media_max_bytes)
-    if settings.provider == "local":
-        from .providers.transformers_provider import TransformersProvider
+        return LiteLLMProvider(media_max_bytes=settings.media_max_bytes, calls=calls)
+    from .providers.transformers_provider import TransformersProvider
 
-        return TransformersProvider(media_max_bytes=settings.media_max_bytes)
-    return MockProvider()
+    return TransformersProvider(media_max_bytes=settings.media_max_bytes, calls=calls)
 
 
 # Applied only to the admin UI document; /docs loads Swagger assets from a CDN.

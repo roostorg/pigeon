@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Optional, cast
 
+from .inference_config import InferenceConfig
 from .modelspecs import ModelSpec
 from .schemas import LabelSpec, ModelCatalogEntry, ModelSpecSummary
 from .store import StoreProtocol
@@ -16,6 +17,12 @@ class Resolved:
     version: str
     bound_policy: Optional[str]
     credential_ref: Optional[str] = None
+    call_config: InferenceConfig | None = None
+
+
+def _call_config(binding: dict | None) -> InferenceConfig | None:
+    config = (binding or {}).get("call_config")
+    return InferenceConfig.model_validate(config) if config is not None else None
 
 
 def _titlecase(label: str) -> str:
@@ -109,6 +116,7 @@ class Registry:
                     endpoint=binding.get("endpoint") if binding else None,
                     credentialRef=binding.get("credential_ref") if binding else None,
                     labels=list(spec.labels),
+                    callConfig=_call_config(binding),
                 )
             )
         return entries
@@ -144,6 +152,7 @@ class Registry:
                 version=str(pol["version"]),
                 bound_policy=pol["policy_text"],
                 credential_ref=binding.get("credential_ref") if binding else None,
+                call_config=_call_config(binding),
             )
 
         binding = self.store.get_binding(org_id, name)
@@ -162,4 +171,5 @@ class Registry:
             version=mf.version,
             bound_policy=None,
             credential_ref=binding.get("credential_ref") if binding else None,
+            call_config=_call_config(binding),
         )

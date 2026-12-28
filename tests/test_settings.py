@@ -26,6 +26,9 @@ _ENV_VARS = (
     "PIGEON_DB_POOL_MAX",
     "PIGEON_DB_POOL_TIMEOUT",
     "PIGEON_MEDIA_MAX_BYTES",
+    "PIGEON_INFERENCE_TIMEOUT_S",
+    "PIGEON_INFERENCE_MAX_RETRIES",
+    "PIGEON_INFERENCE_MAX_CONCURRENCY",
 )
 
 FAKE_PROD_TOKEN = "test-token-" + "x" * MIN_PRODUCTION_TOKEN_LENGTH
@@ -47,6 +50,29 @@ def test_development_defaults_to_dev_token(monkeypatch):
     settings = Settings.from_env()
     assert settings.environment == "development"
     assert settings.bootstrap_tokens == {DEFAULT_DEV_TOKEN: "dev-org"}
+
+
+def test_inference_settings_accept_zero_retries(monkeypatch):
+    monkeypatch.setenv("PIGEON_ENV", "development")
+    monkeypatch.setenv("PIGEON_INFERENCE_TIMEOUT_S", "4.5")
+    monkeypatch.setenv("PIGEON_INFERENCE_MAX_RETRIES", "0")
+    monkeypatch.setenv("PIGEON_INFERENCE_MAX_CONCURRENCY", "3")
+    settings = Settings.from_env()
+    assert settings.inference_timeout_s == 4.5
+    assert settings.inference_max_retries == 0
+    assert settings.inference_max_concurrency == 3
+
+
+@pytest.mark.parametrize(("name", "value"), [
+    ("PIGEON_INFERENCE_TIMEOUT_S", "nan"),
+    ("PIGEON_INFERENCE_MAX_RETRIES", "4"),
+    ("PIGEON_INFERENCE_MAX_CONCURRENCY", "0"),
+])
+def test_inference_settings_reject_invalid_limits(monkeypatch, name, value):
+    monkeypatch.setenv("PIGEON_ENV", "development")
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match=name):
+        Settings.from_env()
 
 
 def test_production_rejects_dev_token(monkeypatch):

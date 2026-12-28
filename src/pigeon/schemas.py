@@ -5,6 +5,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .credentials import validate_credential_name, validate_credential_secret
+from .inference_config import InferenceConfig
 from .modelspecs import ModelSpec
 from .tokens import normalize_scopes
 from .urls import validate_inference_endpoint, validate_media_url
@@ -54,6 +55,7 @@ class ModelCatalogEntry(BaseModel):
     endpoint: Optional[str] = None
     credentialRef: Optional[str] = None
     labels: list[str] = Field(default_factory=list)
+    callConfig: InferenceConfig | None = None
 
 
 class ModelsResponse(BaseModel):
@@ -68,6 +70,7 @@ class ModelSpecEnable(BaseModel):
     version: str
     endpoint: Optional[str] = None
     credential_ref: Optional[str] = None
+    call_config: InferenceConfig | None = None
 
     @field_validator("endpoint")
     @classmethod

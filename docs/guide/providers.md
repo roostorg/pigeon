@@ -37,6 +37,25 @@ Verified end to end with **Shieldstral 1.0-3B** loaded via `AutoModelForImageTex
 
 Shieldstral can also be served OpenAI-compatible via vLLM (`vllm serve mistralai/Shieldstral-1.0-3B --max-model-len 32768`) and reached through the `live` provider on a CUDA GPU.
 
+## Remote call limits
+
+The `live` provider and remote sidecars in either mode share a per-worker limit
+on simultaneous outbound attempts. Each inference call has one deadline that
+covers waiting for a slot, transport, and retry backoff. Set
+[deployment defaults](running.md#environment-variables) or
+[per-model binding overrides](../api/modelspecs.md#enable-a-version). These
+limits do not apply to mock scoring or in-process Transformers execution.
+
+Pigeon retries upstream `429`, `502`, `503`, and `504` responses and known
+connection-establishment failures on direct HTTP calls. It uses exponential
+backoff with jitter and honors `Retry-After` when it fits the remaining deadline.
+It does not retry transport read timeouts, redirects, authorization failures,
+or failed media downloads. Retried requests can count more than once toward
+provider billing or quota; set `max_retries` to `0` to opt out.
+
+Exhausted throttling or temporary unavailability returns `503`, timeouts return
+`504`, and other upstream transport or protocol failures return `502`.
+
 ## Notes and limitations
 
 - The `local` provider runs one model instance sequentially; there is no batching or concurrency control.
