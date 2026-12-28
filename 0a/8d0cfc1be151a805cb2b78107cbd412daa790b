@@ -1,0 +1,41 @@
+ui/src/lib/api.ts
+  s_26840e4965947c::t_8b40f5f029a882 39-44,57,194-199,208-217
+src/pigeon/api.py
+  s_26840e4965947c::t_df1df1259ec603 25-26,291-321
+  s_26840e4965947c::t_3ce26c826f69b1 322
+docs/api/modelspecs.md
+  s_26840e4965947c::t_df1df1259ec603 81-107
+docs/api/README.md
+  s_26840e4965947c::t_a7ac4864123cb2 14-15
+ui/src/pages/ModelsPage.tsx
+  s_26840e4965947c::t_53760b64013e39 32,36,64,92-97,418,427,439,510,522,532,826-833
+  s_26840e4965947c::t_89c53e5294c570 834
+src/pigeon/store/protocol.py
+  s_26840e4965947c::t_df1df1259ec603 114-117
+src/pigeon/store/sql.py
+  s_26840e4965947c::t_df1df1259ec603 643-657
+src/pigeon/schemas.py
+  s_26840e4965947c::t_df1df1259ec603 95-107
+tests/test_binding_call_config.py
+  s_26840e4965947c::t_405eb7b041a314 1-61,65-103
+  s_26840e4965947c::t_cef34ff06f1ae5 62-64
+ui/src/pages/BindingCallSettings.tsx
+  s_26840e4965947c::t_40abf7c5c81410 1,31,67-71,123
+  s_26840e4965947c::t_13eb201d9b56ce 2-30,32-66,72-122,124-173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a8d0cfc1be151a805cb2b78107cbd412daa790b",
+  "prompts": {},
+  "sessions": {
+    "s_26840e4965947c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af6876a1-55e4-4417-8360-90f6838fa51b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
