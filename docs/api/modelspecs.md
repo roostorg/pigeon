@@ -78,6 +78,33 @@ returns the saved overrides as `callConfig` (`null` when unset).
 - `404`: the spec or version is not found.
 - `422`: invalid inference settings or an unknown credential reference.
 
+## Import or update call settings
+
+For an already-enabled model, `PUT /v1/modelspecs/{name}/binding/call-config`
+accepts JSON with a `call_config` object. It replaces only the call settings
+without changing the version, endpoint, or credential.
+
+To apply the same settings from a file, use a separate binding YAML document:
+
+```yaml
+call_config:
+  timeout_s: 10
+  max_retries: 1
+  max_concurrency: 4
+```
+
+Send its contents as `{"text": "<YAML>"}` to
+`POST /v1/modelspecs/{name}/binding/call-config/import`. Add `"dry_run": true`
+to validate and get the parsed `call_config` without saving. Both endpoints
+require `models:write` and return `404` if the model has no enabled binding in
+the caller's org. Use `call_config: {}` to restore deployment defaults.
+
+In the Admin UI, open **Models & Bindings → Edit → Simple (Binding) → Remote
+call settings**. Enter the values or open **Import binding YAML** to choose a
+file or paste its contents. **Load into form** previews the values; **Save
+Call Settings** applies them. Spec import under **Advanced** still imports
+only the versioned model spec.
+
 ## Export a spec
 
 `GET /v1/modelspecs/{name}/export`

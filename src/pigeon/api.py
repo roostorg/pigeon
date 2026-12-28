@@ -22,6 +22,8 @@ from .providers.base import ProviderClient
 from .providers.inference_calls import InferenceError
 from .registry import Registry
 from .schemas import (
+    BindingCallConfig,
+    BindingCallConfigImport,
     ClassifyRequest,
     ClassifyResponse,
     CredentialsResponse,
@@ -285,6 +287,38 @@ def build_router(
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
         return {"name": name, "version": body.version, "enabled": True}
+
+    def save_binding_call_config(org: str, name: str, body: BindingCallConfig) -> None:
+        if not registry.store.update_binding_call_config(org, name, body.call_config):
+            raise HTTPException(status_code=404, detail="enabled model binding not found")
+
+    @router.put("/v1/modelspecs/{name}/binding/call-config")
+    async def set_binding_call_config(
+        name: str,
+        body: BindingCallConfig,
+        org: str = Depends(require_scoped_org("models:write")),
+    ) -> BindingCallConfig:
+        save_binding_call_config(org, name, body)
+        return body
+
+    @router.post("/v1/modelspecs/{name}/binding/call-config/import")
+    async def import_binding_call_config(
+        name: str,
+        body: BindingCallConfigImport,
+        org: str = Depends(require_scoped_org("models:write")),
+    ) -> BindingCallConfig:
+        try:
+            config = BindingCallConfig.model_validate(yaml.safe_load(body.text))
+        except (yaml.YAMLError, ValueError, RecursionError):
+            raise HTTPException(
+                status_code=422,
+                detail="invalid binding YAML: expected call_config with valid inference limits",
+            ) from None
+        if not body.dry_run:
+            save_binding_call_config(org, name, config)
+        elif registry.store.get_binding(org, name) is None:
+            raise HTTPException(status_code=404, detail="enabled model binding not found")
+        return config
 
     @router.post("/v1/modelspecs/import")
     async def import_modelspecs(

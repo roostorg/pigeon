@@ -36,6 +36,12 @@ export interface ModelSpecCreatePayload {
   model_card_url?: string | null;
 }
 
+export interface InferenceCallConfig {
+  timeout_s?: number | null;
+  max_retries?: number | null;
+  max_concurrency?: number | null;
+}
+
 export interface ModelCatalogItem {
   id: string;
   version: string;
@@ -48,6 +54,7 @@ export interface ModelCatalogItem {
   enabled: boolean;
   endpoint?: string | null;
   credentialRef?: string | null;
+  callConfig?: InferenceCallConfig | null;
   labels: string[];
 }
 
@@ -184,7 +191,12 @@ export const api = {
   listModels: () => request<{ models: ModelCatalogItem[] }>('/v1/models'),
   enableModel: (
     name: string,
-    body: { version: string; endpoint?: string | null; credential_ref?: string | null },
+    body: {
+      version: string;
+      endpoint?: string | null;
+      credential_ref?: string | null;
+      call_config?: InferenceCallConfig;
+    },
   ) =>
     request<{ name: string; version: string; enabled: boolean }>(
       `/v1/modelspecs/${encodeURIComponent(name)}/enable`,
@@ -192,6 +204,16 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(body),
       },
+    ),
+  setBindingCallConfig: (name: string, callConfig: InferenceCallConfig) =>
+    request<{ call_config: InferenceCallConfig }>(
+      `/v1/modelspecs/${encodeURIComponent(name)}/binding/call-config`,
+      { method: 'PUT', body: JSON.stringify({ call_config: callConfig }) },
+    ),
+  importBindingCallConfig: (name: string, text: string, dryRun: boolean) =>
+    request<{ call_config: InferenceCallConfig }>(
+      `/v1/modelspecs/${encodeURIComponent(name)}/binding/call-config/import`,
+      { method: 'POST', body: JSON.stringify({ text, dry_run: dryRun }) },
     ),
   registerModelSpec: (body: ModelSpecCreatePayload) =>
     request<ModelSpecCreatePayload>('/v1/modelspecs', {
