@@ -1,0 +1,89 @@
+src/pigeon/schemas.py
+  s_26840e4965947c::t_d5ed2913672bbc 8,58,73
+src/pigeon/providers/mock.py
+  s_26840e4965947c::t_ad5112092088cd 5,39-40,46-47,62,81,93
+src/pigeon/classify.py
+  s_26840e4965947c::t_2287ffebe041da 8,117-120,151,172,191,197,202
+src/pigeon/store/alembic/versions/20261226_192000_inference_call_config.py
+  s_26840e4965947c::t_d785064c905853 1-3,5-10,12-25
+  s_26840e4965947c::t_f939f0194d169a 4,11
+src/pigeon/store/protocol.py
+  s_26840e4965947c::t_84f4f3dd066cc1 6,106-107
+src/pigeon/registry.py
+  s_26840e4965947c::t_888077278fdc6f 6,20-25,119,155,174
+src/pigeon/api.py
+  s_26840e4965947c::t_4fee4c018ec3b7 22,282-283,360-368
+  s_26840e4965947c::t_5cda430d29992d 244,248
+tests/test_inference_calls.py
+  s_26840e4965947c::t_adf16eeaf237fa 1-85,123-150,152-209,211-213,225-229,231-232,249-278,280-288,290-301
+  s_26840e4965947c::t_b22c7e5f169fbb 86-122
+  s_26840e4965947c::t_41ac3be373631f 210,214-224,230,233-248
+  s_26840e4965947c::t_d0bb72901455e2 151,279,289
+docs/api/modelspecs.md
+  s_26840e4965947c::t_ec061a94c9a8fe 54-55,58-63,68-77,79
+tests/test_postgres_store.py
+  s_26840e4965947c::t_a4044bb51b7e6c 12,135-138,142-150
+src/pigeon/store/schema.py
+  s_26840e4965947c::t_45ce99aa91f944 11,97
+src/pigeon/settings.py
+  s_26840e4965947c::t_ce2b752feb42ac 9-15,31,36,39-42,78-80,83-85,217-225
+src/pigeon/store/sql.py
+  s_26840e4965947c::t_0ee8eba7bed651 30,578-579,595-603,606
+  s_26840e4965947c::t_78859012df5d70 585,592
+tests/test_policy_sidecar.py
+  s_26840e4965947c::t_bc64382fdd1151 10,77,79,82,86,88,91,95,97
+tests/test_settings.py
+  s_26840e4965947c::t_40eb10c2ea62bc 29-31,55-75
+  s_26840e4965947c::t_746608c35a450c 76-77
+src/pigeon/providers/transformers_provider.py
+  s_26840e4965947c::t_2c3d84b1757a4b 9,177-178,209-210,224,237,246,258
+  s_26840e4965947c::t_ce2b752feb42ac 11,138,145,245
+tests/test_systemone.py
+  s_26840e4965947c::t_0042a484fb8fad 12,124,128,130
+src/pigeon/providers/litellm_provider.py
+  s_26840e4965947c::t_9517d0e0c35550 168-173,175,177,181
+  s_26840e4965947c::t_e0ee9a5fac68df 99-104
+  s_26840e4965947c::t_ce2b752feb42ac 13-19,66,69,71,76-77,79,81,87-89,95-98,105-116,119,122,124-130,136,138-143,163,167,174,176,179-180,182,188,190-193,210,252,254-258,262
+  s_26840e4965947c::t_b9dba6de8ce682 10,78,117,120-121,123,133-134,137,152,161,178,195,204,211,223,259
+  s_26840e4965947c::t_f9759fab15ae6e 118
+  s_26840e4965947c::t_3b6c2fcfe8a3dd 194
+src/pigeon/main.py
+  s_26840e4965947c::t_d90321a43e7312 16,24-30,34-35,37
+src/pigeon/inference_config.py
+  s_26840e4965947c::t_cd943c833ca60d 1-24
+.env.example
+  s_26840e4965947c::t_5021ec335e30d3 62-66
+docs/guide/providers.md
+  s_26840e4965947c::t_76bc78459b291d 40-44,46-58
+  s_26840e4965947c::t_50e3396285700a 45
+tests/test_migrations.py
+  s_26840e4965947c::t_30f7101a71eee1 31
+  s_26840e4965947c::t_a97d8bc37aad48 5,24-30,32-55
+src/pigeon/providers/sidecar.py
+  s_26840e4965947c::t_9618dbf310d603 7,19,44
+  s_26840e4965947c::t_ce2b752feb42ac 10,18,36,38-43,47
+docs/guide/running.md
+  s_26840e4965947c::t_99e332e653b062 64-66
+src/pigeon/providers/inference_calls.py
+  s_26840e4965947c::t_bda4285c2dd8de 49
+  s_26840e4965947c::t_ce2b752feb42ac 1-7,11-16,19-35,37,43,45-48,50-104,136-142,144-145,149-152,154-179
+  s_26840e4965947c::t_2ab78730184a41 8-10,17-18,36,38-42,44,105-135,143,146-148,153
+src/pigeon/providers/base.py
+  s_26840e4965947c::t_ddb54000e88989 5,13-14,20-21,34,46,59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d962fe3967c01e6ca88b7016c67dd11ed1f0e829",
+  "prompts": {},
+  "sessions": {
+    "s_26840e4965947c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "af6876a1-55e4-4417-8360-90f6838fa51b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Juan Mrad <juansmrad@gmail.com>"
+    }
+  }
+}
